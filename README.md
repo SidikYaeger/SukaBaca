@@ -37,7 +37,6 @@ SukaBaca-main/
 │  │  └─ services/          # API clients (Auth, Journal, Review)
 │  ├─ tailwind.config.js   # 0 px radius, academic colour palette
 │  └─ vite.config.js       # Development server with proxy to backend
-└─ docs/                    # Design report, UI guidelines
 ```
 - **Frontend**: React 18, Tailwind CSS 3, Motion (Framer‑Motion successor) for animations.
 - **Backend**: Spring Boot 3, Java 21, Spring Data JPA, MySQL 8, JWT authentication.
@@ -90,18 +89,3 @@ SukaBaca-main/
   npm run build   # Generates static assets in dist/
   ```
   Serve the `dist/` folder with any static web server (NGINX, Netlify, etc.) and proxy API calls to the Spring Boot service.
-
----
-
-## 🤝 Contribution Guidelines
-1. **Fork** the repository and create a feature branch.
-2. Follow the existing code style (Prettier for JS/TS, Checkstyle for Java).
-3. Write unit tests for new logic (React Testing Library, JUnit).
-4. Open a Pull Request with a clear description and reference to an issue.
-5. Ensure the CI pipeline passes before merging.
-
-**Developed by** the IMK (Interaction Design) class project team, 2026‑2027.
-
----
-
-*For any questions or issues, please open an issue on GitHub or contact the maintainers.*
