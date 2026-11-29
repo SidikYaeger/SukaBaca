@@ -11,13 +11,14 @@ import {
   AlertCircle,
   RefreshCw,
   Clock,
-  LogIn
+  LogIn,
 } from 'lucide-react';
 import { journalService } from '../../services/journal.service';
 import { AI_MODELS } from '../../config/app.config';
 import { useAuth } from '../../context/AuthContext';
 import { useSubscription } from '../../context/SubscriptionContext';
 import UpgradeModal from '../UpgradeModal';
+import { Badge, Button, Card, Select, Skeleton } from '../common/UIPrimitives';
 
 const STAGE_META = {
   QUEUED: { label: 'Antrean', percent: 12 },
@@ -25,7 +26,7 @@ const STAGE_META = {
   SUMMARIZING: { label: 'Analisis & Ringkasan AI', percent: 45 },
   SYNTHESIZING: { label: 'Sintesis Akhir', percent: 88 },
   DONE: { label: 'Selesai', percent: 100 },
-  ERROR: { label: 'Gagal', percent: 100 }
+  ERROR: { label: 'Gagal', percent: 100 },
 };
 
 function renderInlineBold(text) {
@@ -33,7 +34,7 @@ function renderInlineBold(text) {
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-bold text-[#0F172A]">
+        <strong key={idx} className="font-semibold text-academic-heading">
           {part.slice(2, -2)}
         </strong>
       );
@@ -89,13 +90,13 @@ function FormattedSummary({ content }) {
   flushList();
 
   return (
-    <div className="space-y-3 text-xs sm:text-sm text-[#334155] leading-relaxed">
+    <div className="space-y-3.5 text-xs sm:text-sm text-academic-body leading-relaxed max-w-[68ch]">
       {blocks.map((block, index) => {
         if (block.type === 'heading') {
           return (
             <h4
               key={index}
-              className="text-xs font-extrabold uppercase tracking-wider font-mono text-[#0F172A] pt-2 first:pt-0 border-b border-[#E2E8F0] pb-1"
+              className="text-xs sm:text-sm font-bold text-academic-heading pt-2 first:pt-0 border-b border-academic-border pb-1.5"
             >
               {block.text}
             </h4>
@@ -103,9 +104,12 @@ function FormattedSummary({ content }) {
         }
         if (block.type === 'list') {
           return (
-            <ul key={index} className="space-y-1.5 pl-4">
+            <ul key={index} className="space-y-2 pl-1">
               {block.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="relative pl-3 before:content-[''] before:absolute before:left-0 before:top-2 before:w-1.5 before:h-1.5 before:bg-[#0593C6]">
+                <li
+                  key={itemIdx}
+                  className="relative pl-4 before:content-[''] before:absolute before:left-0 before:top-2 before:w-1.5 before:h-1.5 before:rounded-full before:bg-academic-primary"
+                >
                   {renderInlineBold(item)}
                 </li>
               ))}
@@ -122,20 +126,20 @@ function formatDateTime(isoString) {
   if (!isoString) return '';
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('id-ID', {
+  return new Intl.DateTimeFormat('id-ID', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
     hour: '2-digit',
-    minute: '2-digit'
-  });
+    minute: '2-digit',
+  }).format(date);
 }
 
 export default function AiSummarizerPanel({
   journalId,
   journalTitle = 'ringkasan',
   initialSummaries = null,
-  compact = false
+  compact = false,
 }) {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
@@ -285,7 +289,7 @@ export default function AiSummarizerPanel({
       stage: 'QUEUED',
       currentPart: 0,
       totalParts: 1,
-      message: 'Memulai proses ekstraksi & ringkasan AI...'
+      message: 'Memulai proses ekstraksi & ringkasan AI…',
     });
 
     try {
@@ -314,7 +318,7 @@ export default function AiSummarizerPanel({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback ignored
+      // Clipboard fallback ignored
     }
   };
 
@@ -339,7 +343,6 @@ export default function AiSummarizerPanel({
         const ratio = Math.min(1, (jobState.currentPart || 1) / jobState.totalParts);
         return Math.round(35 + ratio * 48);
       }
-      // Smoothly advance during single-part AI streaming so the bar reflects live progress
       const msg = String(jobState.message || '');
       const charMatch = msg.match(/\((\d+)\s+karakter\)/i);
       if (charMatch) {
@@ -355,45 +358,45 @@ export default function AiSummarizerPanel({
   const progressPercent = computeProgressPercent();
 
   return (
-    <section
-      className={`${
-        compact ? 'p-4 space-y-4' : 'p-6 sm:p-8 space-y-5'
-      } bg-[#F8FAFC] border border-[#CBD5E1] shadow-hard-sm`}
+    <Card
+      variant="elevated"
+      className={compact ? 'p-4 sm:p-5 space-y-4' : 'p-6 sm:p-8 space-y-6'}
     >
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#E2E8F0] gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 bg-[#FFFFFF] border border-[#0F172A] text-[#0593C6] shadow-hard-sm shrink-0">
-            <Sparkles size={compact ? 16 : 18} />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-academic-border gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-academic-primarySoft text-academic-primary flex items-center justify-center shrink-0">
+            <Sparkles size={compact ? 17 : 19} aria-hidden="true" />
           </div>
           <div>
-            <h3 className={`${compact ? 'text-sm' : 'text-base'} font-bold text-[#0F172A]`}>
+            <h3 className={`${compact ? 'text-sm' : 'text-base sm:text-lg'} font-bold text-academic-heading`}>
               AI Literature Summarizer
             </h3>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-academic-muted">
               Ekstrak inti jurnal, metodologi, temuan utama, dan kesimpulan secara otomatis.
             </p>
           </div>
         </div>
 
         {isAuthenticated && (
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <span className="font-mono text-[11px] font-bold bg-[#FFFFFF] text-[#0F172A] px-2.5 py-1 border border-[#CBD5E1] tabular-nums">
-              {isPro ? (
-                <span className="inline-flex items-center gap-1 text-[#D83995]">
-                  <Crown size={12} /> Pro Unlimited
-                </span>
-              ) : (
-                <span className="text-[#0593C6]">{remainingQuota} Kuota Tersisa</span>
-              )}
-            </span>
+          <div className="self-start sm:self-auto">
+            {isPro ? (
+              <Badge variant="pro" className="font-sans">
+                <Crown size={12} aria-hidden="true" />
+                <span>Pro Unlimited</span>
+              </Badge>
+            ) : (
+              <Badge variant="brand" className="font-sans">
+                {remainingQuota} Kuota Tersisa
+              </Badge>
+            )}
           </div>
         )}
       </div>
 
       {/* Model Selector & Trigger Controls */}
-      <div className="space-y-3">
-        <div className={`grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-2.5`}>
+      <div className="space-y-4">
+        <div className={`grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-3`}>
           {AI_MODELS.map((model) => {
             const isSelected = selectedModel === model.id;
             const locked = model.tier === 'pro' && !isPro;
@@ -410,38 +413,33 @@ export default function AiSummarizerPanel({
                   }
                   setSelectedModel(model.id);
                 }}
-                className={`text-left p-3 border transition-all cursor-pointer disabled:opacity-60 ${
+                className={`text-left p-3.5 rounded-xl border transition-colors duration-150 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35 ${
                   isSelected
-                    ? 'bg-[#FFFFFF] border-2 border-[#0F172A] shadow-hard-sm'
-                    : 'bg-[#FFFFFF] border-[#CBD5E1] hover:border-[#0F172A]'
+                    ? 'bg-academic-canvas border-academic-primary ring-1 ring-academic-primary/25'
+                    : 'bg-academic-elevated border-academic-border hover:border-academic-borderStrong hover:bg-academic-canvas'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="text-xs font-bold text-academic-heading flex items-center gap-1.5">
                     {model.tier === 'pro' ? (
-                      <Crown size={13} className="text-[#D83995]" />
+                      <Crown size={13} className="text-academic-accent" aria-hidden="true" />
                     ) : (
-                      <Sparkles size={13} className="text-[#0593C6]" />
+                      <Sparkles size={13} className="text-academic-primary" aria-hidden="true" />
                     )}
                     {model.label}
                   </span>
-                  <span
-                    className={`font-mono text-[10px] font-bold px-1.5 py-0.5 border uppercase ${
-                      model.tier === 'pro'
-                        ? 'bg-[#D83995]/10 text-[#D83995] border-[#D83995]/30'
-                        : 'bg-[#0593C6]/10 text-[#0593C6] border-[#0593C6]/30'
-                    }`}
-                  >
+                  <Badge variant={model.tier === 'pro' ? 'pro' : 'brand'} className="font-mono">
                     {locked ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Lock size={9} /> PRO
-                      </span>
+                      <>
+                        <Lock size={10} aria-hidden="true" />
+                        <span>PRO</span>
+                      </>
                     ) : (
                       model.badge
                     )}
-                  </span>
+                  </Badge>
                 </div>
-                <p className="text-[11px] text-[#64748B] leading-snug">{model.description}</p>
+                <p className="text-[11px] text-academic-muted leading-snug">{model.description}</p>
               </button>
             );
           })}
@@ -450,62 +448,52 @@ export default function AiSummarizerPanel({
         {/* Action Row */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {!isAuthenticated ? (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
+              icon={LogIn}
               onClick={() => navigate('/login')}
-              className="dokmeh-btn-primary !py-2 !px-4 text-xs font-bold"
             >
-              <LogIn size={14} />
-              <span>Masuk untuk Membuat Ringkasan AI</span>
-            </button>
+              Masuk untuk Membuat Ringkasan AI
+            </Button>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
+              loading={isGenerating}
+              icon={activeSummary ? RefreshCw : Sparkles}
               onClick={handleGenerate}
-              disabled={isGenerating}
-              className="dokmeh-btn-primary !py-2 !px-4 text-xs font-bold"
             >
-              {isGenerating ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" />
-                  <span>Sedang Meringkas...</span>
-                </>
-              ) : activeSummary ? (
-                <>
-                  <RefreshCw size={14} />
-                  <span>Ringkas Ulang dengan AI</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles size={14} />
-                  <span>Buat Ringkasan AI</span>
-                </>
-              )}
-            </button>
+              {isGenerating
+                ? 'Sedang Meringkas…'
+                : activeSummary
+                ? 'Ringkas Ulang dengan AI'
+                : 'Buat Ringkasan AI'}
+            </Button>
           )}
 
           {activeSummary?.content && (
             <div className="flex items-center gap-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={copied ? Check : Copy}
                 onClick={handleCopy}
-                className="dokmeh-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1.5"
                 title="Salin Ringkasan"
               >
-                {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                <span>{copied ? 'Tersalin' : 'Salin'}</span>
-              </button>
+                {copied ? 'Tersalin' : 'Salin'}
+              </Button>
 
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={FileDown}
+                loading={downloadingPdf}
                 onClick={handleDownloadPdf}
-                disabled={downloadingPdf}
-                className="dokmeh-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1.5"
                 title="Unduh Ringkasan PDF"
               >
-                <FileDown size={13} />
-                <span>{downloadingPdf ? 'Mengekspor...' : 'Unduh PDF'}</span>
-              </button>
+                {downloadingPdf ? 'Mengekspor…' : 'Unduh PDF'}
+              </Button>
             </div>
           )}
         </div>
@@ -513,94 +501,105 @@ export default function AiSummarizerPanel({
 
       {/* Live Progress Bar */}
       {isGenerating && jobState && (
-        <div className="p-4 bg-[#FFFFFF] border-2 border-[#0593C6] shadow-hard-sm space-y-2.5">
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-4 rounded-xl bg-academic-canvas border border-academic-primaryTintBorder space-y-2.5"
+        >
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-mono font-bold uppercase text-[#0593C6] flex items-center gap-1.5">
-              <Loader2 size={13} className="animate-spin" />
+            <span className="font-sans font-semibold text-academic-primaryHover flex items-center gap-1.5">
+              <Loader2 size={13} className="animate-spin" aria-hidden="true" />
               {STAGE_META[jobState.stage]?.label || jobState.stage || 'Memproses'}
               {jobState.totalParts > 1 && jobState.currentPart > 0 && (
-                <span className="text-[#0F172A] tabular-nums">
+                <span className="text-academic-heading font-sans">
                   ({jobState.currentPart}/{jobState.totalParts})
                 </span>
               )}
             </span>
-            <span className="font-mono font-bold text-[#0F172A] tabular-nums">
+            <span className="font-sans font-bold text-academic-heading">
               {progressPercent}%
             </span>
           </div>
 
-          <div className="w-full h-2 bg-[#E2E8F0] overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-academic-border overflow-hidden">
             <div
-              className="h-full bg-[#0593C6] transition-all duration-300"
+              className="h-full rounded-full bg-academic-primary transition-[width] duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
-          <p className="text-xs text-[#64748B]">
-            {jobState.message || 'Menyusun ringkasan akademik terstruktur...'}
+          <p className="text-xs text-academic-muted">
+            {jobState.message || 'Menyusun ringkasan akademik terstruktur…'}
           </p>
         </div>
       )}
 
       {/* Error Alert */}
       {errorMsg && (
-        <div className="p-3.5 bg-red-50 border border-red-300 text-red-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        >
           <div className="flex items-start gap-2">
-            <AlertCircle size={15} className="shrink-0 mt-0.5" />
+            <AlertCircle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
           {needsUpgrade && (
-            <button
-              type="button"
+            <Button
+              variant="pro"
+              size="sm"
+              icon={Crown}
               onClick={() => setShowUpgradeModal(true)}
-              className="dokmeh-btn-primary !py-1 !px-3 text-[11px] shrink-0"
+              className="shrink-0"
             >
-              <Crown size={12} />
-              <span>Upgrade Pro</span>
-            </button>
+              Upgrade Pro
+            </Button>
           )}
         </div>
       )}
 
       {/* Summary Output Container */}
-      <div className="bg-[#FFFFFF] border border-[#CBD5E1] p-5 space-y-4">
+      <div className="rounded-xl bg-academic-canvas border border-academic-border p-5 space-y-4">
         {loadingInitial ? (
-          <div className="space-y-2.5 animate-pulse">
-            <div className="h-4 w-1/3 bg-[#E2E8F0]" />
-            <div className="h-3 w-full bg-[#F1F5F9]" />
-            <div className="h-3 w-5/6 bg-[#F1F5F9]" />
-            <div className="h-3 w-4/6 bg-[#F1F5F9]" />
+          <div className="space-y-2.5">
+            <Skeleton className="w-1/3 h-4" />
+            <Skeleton className="w-full h-3" />
+            <Skeleton className="w-5/6 h-3" />
+            <Skeleton className="w-4/6 h-3" />
           </div>
         ) : activeSummary?.content ? (
           <>
             {/* Summary Metadata & History Switcher */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0] text-[11px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-academic-border text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="dokmeh-badge-primary font-mono">
+                <Badge variant="brand" className="font-mono">
                   {activeSummary.model || 'Basic SukaBaca AI'}
-                </span>
+                </Badge>
                 {activeSummary.tanggalDibuat && (
-                  <span className="text-[#64748B] font-mono inline-flex items-center gap-1 tabular-nums">
-                    <Clock size={11} />
+                  <span className="text-academic-muted font-sans text-[11px] inline-flex items-center gap-1">
+                    <Clock size={11} aria-hidden="true" />
                     {formatDateTime(activeSummary.tanggalDibuat)}
                   </span>
                 )}
               </div>
 
               {summaries.length > 1 && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[#64748B] font-mono uppercase text-[10px]">Riwayat:</span>
-                  <select
+                <div className="flex items-center gap-2">
+                  <label htmlFor="summary-history-select" className="text-academic-muted font-sans text-[11px]">
+                    Riwayat:
+                  </label>
+                  <Select
+                    id="summary-history-select"
                     value={activeIndex}
                     onChange={(e) => setActiveIndex(Number(e.target.value))}
-                    className="dokmeh-select !py-0.5 !px-2 text-[11px] font-mono"
+                    className="!w-auto !py-1 !px-2.5 !text-[11px] font-sans"
                   >
                     {summaries.map((item, idx) => (
                       <option key={item.ringkasanId || idx} value={idx}>
                         #{summaries.length - idx} · {item.model || 'AI'}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               )}
             </div>
@@ -609,18 +608,18 @@ export default function AiSummarizerPanel({
           </>
         ) : (
           <div className="py-6 text-center space-y-2">
-            <Sparkles size={22} className="mx-auto text-[#94A3B8]" />
-            <p className="text-xs sm:text-sm font-semibold text-[#0F172A]">
+            <Sparkles size={22} className="mx-auto text-academic-dim" aria-hidden="true" />
+            <p className="text-xs sm:text-sm font-semibold text-academic-heading">
               Belum ada ringkasan AI untuk jurnal ini
             </p>
-            <p className="text-xs text-[#64748B] max-w-md mx-auto">
-              Pilih model AI di atas lalu klik <strong className="text-[#0F172A]">Buat Ringkasan AI</strong> untuk mengekstrak inti penelitian, metodologi, dan temuan utama secara otomatis.
+            <p className="text-xs text-academic-muted max-w-md mx-auto">
+              Pilih model AI di atas lalu klik <strong className="text-academic-heading">Buat Ringkasan AI</strong> untuk mengekstrak inti penelitian, metodologi, dan temuan utama secara otomatis.
             </p>
           </div>
         )}
       </div>
 
       {showUpgradeModal && <UpgradeModal onClose={() => setShowUpgradeModal(false)} />}
-    </section>
+    </Card>
   );
 }

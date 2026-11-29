@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { X, Check, Crown, Sparkles, CheckCircle2, BookOpen } from 'lucide-react';
 import { useSubscription } from '../context/SubscriptionContext';
+import { Badge, Button } from './common/UIPrimitives';
 
 let cachedDisplayTransitionSupport;
 function canTransitionDisplay() {
   if (cachedDisplayTransitionSupport !== undefined) return cachedDisplayTransitionSupport;
-  if (typeof window === 'undefined' || !window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+  if (
+    typeof window === 'undefined' ||
+    !window.CSS?.supports?.('transition-behavior', 'allow-discrete') ||
+    !document.body
+  ) {
     return false;
   }
   const probe = document.createElement('div');
@@ -19,7 +24,11 @@ function canTransitionDisplay() {
 }
 
 function supportsTopLayerExit() {
-  return typeof window !== 'undefined' && window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+  return (
+    typeof window !== 'undefined' &&
+    window.CSS?.supports?.('overlay', 'auto') &&
+    canTransitionDisplay()
+  );
 }
 
 const FREE_FEATURES = [
@@ -101,7 +110,6 @@ export default function UpgradeModal({ onClose }) {
     dialog.addEventListener('cancel', handleCancel);
     window.addEventListener('keydown', handleKeyDown);
 
-    // Fallback light-dismiss for browsers lacking <dialog closedby="any">
     let removeFallback = null;
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       const isOutside = (e) => {
@@ -173,44 +181,47 @@ export default function UpgradeModal({ onClose }) {
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="dokmeh-dialog w-[calc(100%-1.5rem)] max-w-3xl"
+      className="editorial-dialog w-[calc(100%-1.5rem)] max-w-3xl"
       {...{ closedby: 'any' }}
     >
-      <div className="bg-[#FFFFFF] border-2 border-[#0F172A] shadow-hard p-5 sm:p-8 space-y-6 relative text-[#334155]">
+      <div className="bg-academic-elevated border border-academic-border rounded-2xl shadow-soft-modal p-6 sm:p-8 space-y-6 relative text-academic-body">
         {/* Close Button */}
         <button
           type="button"
           onClick={closeAnimated}
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 border border-[#CBD5E1] bg-[#FFFFFF] text-[#64748B] hover:text-[#0F172A] hover:border-[#0F172A] cursor-pointer transition-colors"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-lg border border-academic-border bg-academic-elevated text-academic-muted hover:text-academic-heading hover:bg-academic-canvas cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
           title="Tutup Modal"
           aria-label="Tutup Modal"
         >
-          <X size={16} />
+          <X size={16} aria-hidden="true" />
         </button>
 
         {/* Modal Header */}
-        <div className="space-y-1.5 pr-8">
-          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#D83995]/10 text-[#D83995] text-[10px] font-bold border border-[#D83995]/30 uppercase font-mono tracking-wider">
-            <Crown size={12} />
-            <span>Academic Tier & Quota</span>
-          </div>
-          <h2 id={titleId} className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+        <div className="space-y-2 pr-8">
+          <Badge variant="pro">
+            <Crown size={12} aria-hidden="true" />
+            <span>Paket &amp; Kuota Riset</span>
+          </Badge>
+          <h2 id={titleId} className="text-xl sm:text-2xl font-extrabold text-academic-heading tracking-tight">
             Pilih Paket Riset Anda
           </h2>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs sm:text-sm text-academic-muted">
             Bandingkan kuota ringkasan AI dan akses unduhan naskah penuh untuk kebutuhan akademik Anda.
           </p>
         </div>
 
         {/* Status Alerts */}
         {errorMsg && (
-          <div className="p-3 bg-red-50 border border-red-300 text-red-700 text-xs">
+          <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">
             {errorMsg}
           </div>
         )}
         {successMsg && (
-          <div className="p-3 bg-emerald-50 border border-emerald-300 text-emerald-700 text-xs flex items-center gap-1.5">
-            <CheckCircle2 size={14} className="shrink-0" />
+          <div
+            aria-live="polite"
+            className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-center gap-2"
+          >
+            <CheckCircle2 size={14} className="shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -218,57 +229,52 @@ export default function UpgradeModal({ onClose }) {
         {/* Two-Column Plan Comparison */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
           {/* Free Tier Card */}
-          <div className="p-5 sm:p-6 bg-[#F8FAFC] border border-[#CBD5E1] flex flex-col">
+          <div className="p-5 sm:p-6 rounded-xl bg-academic-canvas border border-academic-border flex flex-col">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="w-9 h-9 bg-[#FFFFFF] border border-[#CBD5E1] flex items-center justify-center text-[#0F172A]">
-                  <BookOpen size={18} />
+                <div className="w-9 h-9 rounded-lg bg-academic-elevated border border-academic-border flex items-center justify-center text-academic-heading shadow-soft-xs">
+                  <BookOpen size={18} aria-hidden="true" />
                 </div>
-                {!isPro && (
-                  <span className="dokmeh-badge-primary font-mono">Paket Aktif</span>
-                )}
+                {!isPro && <Badge variant="brand">Paket Aktif</Badge>}
               </div>
 
               <div>
-                <h3 className="text-2xl font-extrabold text-[#0F172A] tracking-tight">Free</h3>
-                <p className="text-xs text-[#64748B] mt-0.5">Untuk eksplorasi riset harian</p>
+                <h3 className="text-xl font-extrabold text-academic-heading tracking-tight">Free</h3>
+                <p className="text-xs text-academic-muted mt-0.5">Untuk eksplorasi riset harian</p>
               </div>
 
               <div>
-                <div className="text-2xl font-extrabold text-[#0F172A] font-mono tabular-nums">
+                <div className="text-2xl font-extrabold text-academic-heading font-sans">
                   Rp 0
                 </div>
-                <p className="text-[11px] text-[#64748B] mt-1">
-                  Gratis untuk seluruh mahasiswa & akademisi
+                <p className="text-[11px] text-academic-muted mt-1">
+                  Gratis untuk seluruh mahasiswa &amp; akademisi
                 </p>
               </div>
 
               {!isPro ? (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2 px-4 text-xs font-bold bg-[#FFFFFF] text-[#64748B] border border-[#CBD5E1] cursor-default"
-                >
+                <Button variant="secondary" size="sm" disabled className="w-full cursor-default">
                   Paket Saat Ini
-                </button>
+                </Button>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={loading}
                   onClick={handleCancel}
-                  disabled={loading}
-                  className="dokmeh-btn-secondary w-full !py-2 text-xs font-bold"
+                  className="w-full"
                 >
-                  {loading ? 'Memproses...' : 'Kembali ke Free'}
-                </button>
+                  {loading ? 'Memproses…' : 'Kembali ke Free'}
+                </Button>
               )}
             </div>
 
-            <div className="border-t border-[#E2E8F0] my-5" />
+            <div className="border-t border-academic-border my-5" />
 
-            <ul className="space-y-2.5 text-xs text-[#334155]">
+            <ul className="space-y-2.5 text-xs text-academic-body">
               {FREE_FEATURES.map((feature) => (
                 <li key={feature} className="flex items-start gap-2">
-                  <Check size={14} className="text-[#0593C6] shrink-0 mt-0.5" />
+                  <Check size={14} className="text-academic-primary shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{feature}</span>
                 </li>
               ))}
@@ -276,76 +282,73 @@ export default function UpgradeModal({ onClose }) {
           </div>
 
           {/* Pro Tier Card */}
-          <div className="p-5 sm:p-6 bg-[#FFFFFF] border-2 border-[#0F172A] shadow-hard-sm flex flex-col">
+          <div className="p-5 sm:p-6 rounded-xl bg-academic-elevated border border-academic-primary/40 shadow-soft-card flex flex-col">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="w-9 h-9 bg-[#0593C6] text-white flex items-center justify-center shadow-hard-sm">
-                  <Crown size={18} />
+                <div className="w-9 h-9 rounded-lg bg-academic-accentSoft text-academic-accent flex items-center justify-center">
+                  <Crown size={18} aria-hidden="true" />
                 </div>
-                <span className={isPro ? 'dokmeh-badge-primary font-mono' : 'dokmeh-badge-active font-mono'}>
+                <Badge variant={isPro ? 'brand' : 'pro'}>
                   {isPro ? 'Paket Aktif' : 'Rekomendasi'}
-                </span>
+                </Badge>
               </div>
 
               <div>
-                <h3 className="text-2xl font-extrabold text-[#0F172A] tracking-tight">Pro</h3>
-                <p className="text-xs text-[#64748B] mt-0.5">Untuk riset intensif tanpa batas</p>
+                <h3 className="text-xl font-extrabold text-academic-heading tracking-tight">Pro</h3>
+                <p className="text-xs text-academic-muted mt-0.5">Untuk riset intensif tanpa batas</p>
               </div>
 
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-mono text-[#94A3B8] line-through tabular-nums">
-                    Rp.74.999
+                  <span className="text-xs font-sans text-academic-dim line-through">
+                    Rp 74.999
                   </span>
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold font-mono uppercase bg-[#D83995]/10 text-[#D83995] border border-[#D83995]/30">
-                    Hemat 53%
-                  </span>
+                  <Badge variant="pro">Hemat 53%</Badge>
                 </div>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-extrabold text-[#0F172A] font-mono tabular-nums">
-                    Rp.34,999
+                  <span className="text-2xl font-extrabold text-academic-heading font-sans">
+                    Rp 34.999
                   </span>
-                  <span className="text-xs text-[#64748B] font-mono">/bulan</span>
+                  <span className="text-xs text-academic-muted font-sans">/bulan</span>
                 </div>
-                <p className="text-[11px] text-[#64748B] mt-1">
+                <p className="text-[11px] text-academic-muted mt-1">
                   Harga promo aktivasi Ultra Academic Pro
                 </p>
-                <p className="text-[10px] text-[#94A3B8] mt-0.5">
-                  *harga belum termasuk pajak
-                </p>
+                <p className="text-[10px] text-academic-dim mt-0.5">*harga belum termasuk pajak</p>
               </div>
 
               {!isPro ? (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={Sparkles}
+                  loading={loading}
                   onClick={handleUpgrade}
-                  disabled={loading}
-                  autoFocus
-                  className="dokmeh-btn-primary w-full !py-2 text-xs font-bold"
+                  className="w-full"
                 >
-                  <Sparkles size={14} />
-                  <span>{loading ? 'Mengaktifkan...' : 'Aktifkan Pro'}</span>
-                </button>
+                  {loading ? 'Mengaktifkan…' : 'Aktifkan Pro'}
+                </Button>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="danger"
+                  size="sm"
+                  loading={loading}
                   onClick={handleCancel}
-                  disabled={loading}
-                  className="w-full py-2 px-4 text-xs font-bold text-red-600 bg-[#FFFFFF] hover:bg-red-50 border border-red-300 transition-colors shadow-hard-sm cursor-pointer"
+                  className="w-full"
                 >
-                  {loading ? 'Membatalkan...' : 'Batalkan Langganan Pro'}
-                </button>
+                  {loading ? 'Membatalkan…' : 'Batalkan Langganan Pro'}
+                </Button>
               )}
             </div>
 
-            <div className="border-t border-[#E2E8F0] my-5" />
+            <div className="border-t border-academic-border my-5" />
 
-            <div className="space-y-2.5 text-xs text-[#334155]">
-              <p className="font-bold text-[#0F172A]">Semua di Free, ditambah:</p>
+            <div className="space-y-2.5 text-xs text-academic-body">
+              <p className="font-bold text-academic-heading">Semua di Free, ditambah:</p>
               <ul className="space-y-2.5">
                 {PRO_FEATURES.map((feature) => (
                   <li key={feature} className="flex items-start gap-2">
-                    <Check size={14} className="text-[#0593C6] shrink-0 mt-0.5" />
+                    <Check size={14} className="text-academic-primary shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{feature}</span>
                   </li>
                 ))}

@@ -1,17 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import {
-  Star,
-  Download,
-  Eye,
-  ArrowLeft,
-  FileText,
-  Bookmark
-} from 'lucide-react';
-import Header from '../components/layout/Header';
+import { Star, Download, Eye, ArrowLeft, FileText, Bookmark } from 'lucide-react';
 import ReviewSection from '../components/journal/ReviewSection';
 import AiSummarizerPanel from '../components/journal/AiSummarizerPanel';
-import { Badge, Skeleton } from '../components/common/UIPrimitives';
+import { Badge, Button, Card, Skeleton } from '../components/common/UIPrimitives';
 import { journalService } from '../services/journal.service';
 import { reviewService } from '../services/review.service';
 import { useAuth } from '../context/AuthContext';
@@ -40,7 +32,7 @@ export default function ArticleDetailPage() {
         if (item) {
           const [aiSums, revs] = await Promise.all([
             journalService.getAiSummaries(id),
-            reviewService.getReviewsByJournal(id)
+            reviewService.getReviewsByJournal(id),
           ]);
           if (!isMounted) return;
           setSummaries(aiSums);
@@ -54,7 +46,9 @@ export default function ArticleDetailPage() {
     };
 
     loadArticle();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   const handleToggleBookmark = async () => {
@@ -88,7 +82,7 @@ export default function ArticleDetailPage() {
       journalId: Number(id),
       rating,
       komentar,
-      author: author || user || 'Pengguna'
+      author: author || user || 'Pengguna',
     });
     const updated = await reviewService.getReviewsByJournal(id);
     setReviewsData(updated);
@@ -102,166 +96,152 @@ export default function ArticleDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FFFFFF]">
-        <Header />
-        <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-8 py-8 w-full space-y-6">
-          <Skeleton className="w-24 h-8" />
-          <div className="p-8 border border-[#E2E8F0] space-y-4">
-            <Skeleton className="w-40 h-6" />
-            <Skeleton className="w-3/4 h-8" />
-            <Skeleton className="w-full h-32" />
-          </div>
-        </main>
+      <div className="flex-1 max-w-5xl mx-auto px-4 sm:px-8 py-8 w-full space-y-6">
+        <Skeleton className="w-24 h-9" />
+        <Card className="p-8 space-y-4">
+          <Skeleton className="w-40 h-6" />
+          <Skeleton className="w-3/4 h-8" />
+          <Skeleton className="w-full h-32" />
+        </Card>
       </div>
     );
   }
 
   if (!journal) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FFFFFF]">
-        <Header />
-        <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-8 py-16 text-center space-y-4">
-          <h2 className="text-xl font-bold text-[#0F172A]">Publikasi Tidak Ditemukan</h2>
-          <p className="text-xs text-[#64748B]">Artikel jurnal yang Anda tuju mungkin telah dihapus atau dipindahkan.</p>
-          <button onClick={() => navigate('/search')} className="dokmeh-btn-primary">
-            Kembali ke Pencarian
-          </button>
-        </main>
+      <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-8 py-16 text-center space-y-4">
+        <h1 className="text-xl font-bold text-academic-heading">Publikasi Tidak Ditemukan</h1>
+        <p className="text-xs sm:text-sm text-academic-muted">
+          Artikel jurnal yang Anda tuju mungkin telah dihapus atau dipindahkan.
+        </p>
+        <Button variant="primary" size="md" onClick={() => navigate('/search')}>
+          Kembali ke Pencarian
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#334155] font-sans selection:bg-[#0593C6] selection:text-white">
-      <Header />
+    <div className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
+      {/* Navigation Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button variant="secondary" size="sm" icon={ArrowLeft} onClick={() => navigate(-1)}>
+          Kembali
+        </Button>
 
-      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-8 py-8 w-full space-y-8">
-        
-        {/* Navigation Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={() => navigate(-1)}
-            className="dokmeh-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1.5"
+            type="button"
+            onClick={handleToggleBookmark}
+            aria-pressed={Boolean(journal.isSaved)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35 ${
+              journal.isSaved
+                ? 'bg-academic-accentSoft border-academic-accentTintBorder text-academic-accentText'
+                : 'bg-academic-elevated border-academic-border text-academic-bodyMuted hover:text-academic-heading hover:border-academic-borderStrong'
+            }`}
+            title="Simpan Jurnal"
           >
-            <ArrowLeft size={14} />
-            <span>Kembali</span>
+            <Bookmark size={14} fill={journal.isSaved ? 'currentColor' : 'none'} aria-hidden="true" />
+            <span>{journal.isSaved ? 'Tersimpan' : 'Simpan'}</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleToggleBookmark}
-              className={`p-2 border text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                journal.isSaved
-                  ? 'bg-[#D83995]/10 border-[#D83995] text-[#D83995] shadow-hard-sm'
-                  : 'bg-[#FFFFFF] border-[#CBD5E1] text-[#64748B] hover:text-[#0F172A] hover:border-[#0F172A]'
-              }`}
-              title="Simpan Jurnal"
+          {journal.fileName && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={FileText}
+              onClick={() => navigate(`/view/${journal.id}`)}
             >
-              <Bookmark size={14} fill={journal.isSaved ? 'currentColor' : 'none'} />
-              <span>{journal.isSaved ? 'Tersimpan' : 'Simpan'}</span>
-            </button>
+              Buka Reader
+            </Button>
+          )}
 
-            {journal.fileName && (
-              <button
-                onClick={() => navigate(`/view/${journal.id}`)}
-                className="dokmeh-btn-secondary !py-2 !px-3 text-xs font-semibold flex items-center gap-1.5"
-              >
-                <FileText size={14} />
-                <span>Buka Reader</span>
-              </button>
-            )}
+          {journal.fileName && (
+            <Button
+              variant="primary"
+              size="sm"
+              icon={Download}
+              loading={downloading}
+              onClick={handleDownloadOriginal}
+            >
+              {downloading ? 'Mengunduh…' : 'Unduh Berkas'}
+            </Button>
+          )}
+        </div>
+      </div>
 
-            {journal.fileName && (
-              <button
-                onClick={handleDownloadOriginal}
-                disabled={downloading}
-                className="dokmeh-btn-primary !py-2 !px-3 text-xs font-semibold flex items-center gap-1.5"
-              >
-                <Download size={14} />
-                <span>{downloading ? 'Mengunduh...' : 'Unduh Berkas'}</span>
-              </button>
-            )}
+      {/* Article Primary Overview Card */}
+      <Card variant="elevated" className="p-6 sm:p-10 space-y-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="brand">{journal.category || 'Umum'}</Badge>
+          <Badge variant="neutral" className="font-mono">
+            {journal.formatFile || 'PDF'}
+          </Badge>
+          <span className="font-sans text-xs text-academic-muted">
+            Tahun {journal.year}
+          </span>
+        </div>
+
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-academic-heading tracking-tight leading-snug text-pretty">
+          {journal.title}
+        </h1>
+
+        {/* Author & Stats Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-4 py-3.5 border-y border-academic-border text-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-academic-heading text-white font-bold text-xs flex items-center justify-center shrink-0">
+              {(journal.author || 'P')[0].toUpperCase()}
+            </div>
+            <div className="flex flex-col">
+              <span className="font-bold text-academic-heading">{journal.author || 'Anonim'}</span>
+              <span className="text-[11px] text-academic-muted">Peneliti Terdaftar</span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-academic-muted font-sans">
+            <span className="flex items-center gap-1.5">
+              <Eye size={13} className="text-academic-primary" aria-hidden="true" />
+              <span>{journal.views}</span> Dilihat
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Download size={13} className="text-academic-primary" aria-hidden="true" />
+              <span>{journal.download}</span> Unduhan
+            </span>
+            <span className="flex items-center gap-1.5 text-amber-600 font-semibold">
+              <Star size={13} fill="currentColor" aria-hidden="true" />
+              {reviewsData.averageRating.toFixed(1)} ({reviewsData.totalReviews})
+            </span>
           </div>
         </div>
 
-        {/* Article Primary Overview Card */}
-        <article className="p-6 sm:p-10 space-y-6 bg-[#FFFFFF] border-2 border-[#0F172A] shadow-hard">
-          
-          {/* Metadata badges */}
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="primary">
-              {journal.category || 'Umum'}
-            </Badge>
-            <Badge variant="accent">
-              {journal.formatFile || 'PDF'}
-            </Badge>
-            <span className="font-mono text-xs text-[#64748B] tabular-nums">
-              Tahun: {journal.year}
-            </span>
-          </div>
+        {/* Abstract or Content */}
+        <div className="space-y-2.5">
+          <h2 className="text-xs font-bold text-academic-muted uppercase tracking-wider">
+            Abstrak Publikasi
+          </h2>
+          <p className="text-sm sm:text-base text-academic-body leading-relaxed whitespace-pre-line max-w-[68ch]">
+            {journal.abstract ||
+              journal.content ||
+              'Tidak ada naskah teks tertulis langsung untuk jurnal ini. Silakan baca melalui berkas terlampir.'}
+          </p>
+        </div>
+      </Card>
 
-          {/* Title */}
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight leading-snug">
-            {journal.title}
-          </h1>
+      {/* AI Literature Summarizer */}
+      <AiSummarizerPanel
+        journalId={journal.id}
+        journalTitle={journal.title}
+        initialSummaries={summaries}
+      />
 
-          {/* Author & Stats Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-y border-[#E2E8F0] text-xs">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-[#0F172A] text-white font-bold text-xs flex items-center justify-center font-mono">
-                {(journal.author || 'P')[0].toUpperCase()}
-              </div>
-              <div className="flex flex-col">
-                <span className="font-bold text-[#0F172A]">{journal.author || 'Anonim'}</span>
-                <span className="text-[11px] text-[#64748B] uppercase font-mono">Verified Scholar</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 text-[#64748B] font-mono tabular-nums">
-              <span className="flex items-center gap-1">
-                <Eye size={13} className="text-[#0593C6]" />
-                {journal.views} Views
-              </span>
-              <span className="flex items-center gap-1">
-                <Download size={13} className="text-[#0593C6]" />
-                {journal.download} Downloads
-              </span>
-              <span className="flex items-center gap-1 text-amber-500">
-                <Star size={13} fill="currentColor" />
-                {reviewsData.averageRating.toFixed(1)} ({reviewsData.totalReviews} ulasan)
-              </span>
-            </div>
-          </div>
-
-          {/* Abstract or Content */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
-              Abstrak Publikasi
-            </h3>
-            <p className="text-sm sm:text-base text-[#334155] leading-relaxed whitespace-pre-line">
-              {journal.abstract || journal.content || 'Tidak ada naskah teks tertulis langsung untuk jurnal ini. Silakan baca melalui berkas terlampir.'}
-            </p>
-          </div>
-
-        </article>
-
-        {/* AI Literature Summarizer */}
-        <AiSummarizerPanel
-          journalId={journal.id}
-          journalTitle={journal.title}
-          initialSummaries={summaries}
-        />
-
-        {/* Peer Reviews & Ratings Section */}
-        <ReviewSection
-          reviews={reviewsData.reviews}
-          averageRating={reviewsData.averageRating}
-          totalReviews={reviewsData.totalReviews}
-          onAddReview={handleAddReview}
-          onDeleteReview={handleDeleteReview}
-        />
-
-      </main>
+      {/* Peer Reviews & Ratings Section */}
+      <ReviewSection
+        reviews={reviewsData.reviews}
+        averageRating={reviewsData.averageRating}
+        totalReviews={reviewsData.totalReviews}
+        onAddReview={handleAddReview}
+        onDeleteReview={handleDeleteReview}
+      />
     </div>
   );
 }

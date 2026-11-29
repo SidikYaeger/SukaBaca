@@ -1,19 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Upload, Search, Crown, History, PlusCircle, CheckCircle2, AlertCircle } from 'lucide-react';
-import Header from '../components/layout/Header';
-import SidebarDrawer from '../components/layout/SidebarDrawer';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Upload, Search, Crown, History, ArrowUpRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import UpgradeModal from '../components/UpgradeModal';
+import ScatteredBooksStack3D from '../components/upload/ScatteredBooksStack3D';
 import { useAuth } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { Badge, Button, Card } from '../components/common/UIPrimitives';
 
 export default function UploadHubPage() {
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [checkoutBanner, setCheckoutBanner] = useState(null);
   const handledCheckoutRef = useRef('');
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { subscription, remainingQuota, isPro, confirmCheckout, refreshSubscription } = useSubscription();
 
@@ -36,12 +34,12 @@ export default function UploadHubPage() {
           }
           setCheckoutBanner({
             type: 'success',
-            message: 'Pembayaran berhasil! Paket Ultra Academic Pro kini aktif pada akun Anda.'
+            message: 'Pembayaran berhasil! Paket Ultra Academic Pro kini aktif pada akun Anda.',
           });
         } catch (err) {
           setCheckoutBanner({
             type: 'error',
-            message: err.message || 'Gagal memverifikasi pembayaran Stripe. Silakan muat ulang halaman.'
+            message: err.message || 'Gagal memverifikasi pembayaran Stripe. Silakan muat ulang halaman.',
           });
         } finally {
           setSearchParams({}, { replace: true });
@@ -51,161 +49,158 @@ export default function UploadHubPage() {
     } else if (checkoutStatus === 'cancel') {
       setCheckoutBanner({
         type: 'info',
-        message: 'Pembayaran Stripe dibatalkan. Anda masih menggunakan paket saat ini.'
+        message: 'Pembayaran Stripe dibatalkan. Anda masih menggunakan paket saat ini.',
       });
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams, confirmCheckout, refreshSubscription]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#334155] font-sans selection:bg-[#0593C6] selection:text-white">
-      <Header onMenuClick={() => setDrawerOpen(true)} />
-      <SidebarDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
-
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-8 py-8 w-full space-y-8">
+    <>
+      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
         {checkoutBanner && (
           <div
-            className={`p-3.5 border text-xs flex items-center justify-between gap-3 ${
+            role={checkoutBanner.type === 'error' ? 'alert' : 'status'}
+            className={`p-4 rounded-xl border text-xs flex items-center justify-between gap-3 ${
               checkoutBanner.type === 'success'
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                 : checkoutBanner.type === 'error'
-                ? 'bg-red-50 border-red-300 text-red-700'
-                : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155]'
+                ? 'bg-red-50 border-red-200 text-red-700'
+                : 'bg-academic-elevated border-academic-border text-academic-body'
             }`}
           >
             <div className="flex items-center gap-2">
               {checkoutBanner.type === 'success' ? (
-                <CheckCircle2 size={16} className="shrink-0" />
+                <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
               ) : (
-                <AlertCircle size={16} className="shrink-0" />
+                <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
               )}
               <span className="font-medium">{checkoutBanner.message}</span>
             </div>
             <button
               type="button"
               onClick={() => setCheckoutBanner(null)}
-              className="text-[11px] font-bold uppercase font-mono underline cursor-pointer"
+              className="text-xs font-semibold underline cursor-pointer shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
             >
               Tutup
             </button>
           </div>
         )}
 
-        {/* Scholar Banner */}
-        <section className="p-6 sm:p-8 bg-[#F8FAFC] border-2 border-[#0F172A] shadow-hard flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        {/* Scholar Welcome & Subscription Banner */}
+        <Card
+          variant="elevated"
+          className="p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        >
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-[#FFFFFF] border border-[#0F172A] text-xs font-semibold text-[#0593C6]">
-              <span className="w-2 h-2 bg-[#0593C6]" />
-              <span className="font-mono uppercase text-[11px] tracking-wider">Sukabaca App</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+            <Badge variant="brand">Dashboard Peneliti</Badge>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-academic-heading tracking-tight">
               Selamat Datang, {user || 'Peneliti'}
             </h1>
+            <p className="text-xs sm:text-sm text-academic-muted">
+              Kelola publikasi ilmiah, pantau kuota ringkasan AI, dan lanjutkan riset Anda.
+            </p>
           </div>
 
-          {/* Subscription status card */}
-          <div className="p-4 bg-[#FFFFFF] border border-[#0F172A] shadow-hard-sm min-w-[250px] space-y-3">
+          {/* Subscription Status Card */}
+          <div className="p-4 rounded-xl bg-academic-canvas border border-academic-border min-w-[260px] w-full md:w-auto space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#64748B] uppercase font-mono text-[11px]">Paket:</span>
-              <span className="text-xs font-bold text-[#D83995] flex items-center gap-1 uppercase font-mono">
-                <Crown size={13} /> {subscription.plan}
+              <span className="text-xs font-medium text-academic-muted">Paket Aktif</span>
+              <span className="text-xs font-bold text-academic-heading flex items-center gap-1.5">
+                <Crown
+                  size={13}
+                  className={isPro ? 'text-academic-accent' : 'text-academic-muted'}
+                  aria-hidden="true"
+                />
+                {subscription.plan}
               </span>
             </div>
 
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-xs text-[#64748B] uppercase font-mono text-[11px]">Kuota Harian:</span>
-              <span className="font-mono text-xs font-bold text-[#0593C6] bg-[#0593C6]/10 px-2 py-0.5 border border-[#0593C6]/30 tabular-nums">
-                {isPro ? 'Unlimited' : `${remainingQuota} Sisa`}
-              </span>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-academic-muted">Kuota Harian</span>
+              <Badge variant={isPro ? 'pro' : 'brand'} className="font-sans">
+                {isPro ? 'Unlimited' : `${remainingQuota} Tersisa`}
+              </Badge>
             </div>
 
-            <button
+            <Button
+              variant={isPro ? 'secondary' : 'primary'}
+              size="sm"
+              className="w-full"
               onClick={() => setShowUpgradeModal(true)}
-              className="dokmeh-btn-primary w-full !py-1.5 text-xs font-bold mt-1"
             >
-              <span>{isPro ? 'Kelola Paket' : 'Upgrade ke Pro'}</span>
-            </button>
+              {isPro ? 'Kelola Paket' : 'Upgrade ke Pro'}
+            </Button>
           </div>
-        </section>
+        </Card>
 
         {/* Action Hub Cards */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          {/* Card 1: Upload Journal */}
-          <div
-            onClick={() => navigate('/upload-form')}
-            className="p-6 bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#0F172A] hover:shadow-hard cursor-pointer transition-all group space-y-4 flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="w-12 h-12 bg-[#0593C6] text-white flex items-center justify-center shadow-hard-sm">
-                <Upload size={22} />
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Link to="/upload-form" className="block group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35">
+            <Card variant="interactive" className="p-6 h-full flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="w-11 h-11 rounded-xl bg-academic-primarySoft text-academic-primary flex items-center justify-center">
+                  <Upload size={20} aria-hidden="true" />
+                </div>
+                <h2 className="text-lg font-bold text-academic-heading group-hover:text-academic-primary transition-colors duration-150">
+                  Unggah Jurnal Baru
+                </h2>
+                <p className="text-xs sm:text-sm text-academic-muted leading-relaxed">
+                  Publikasikan naskah riset dalam format PDF atau DOCX ke repositori SukaBaca.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-[#0F172A] group-hover:text-[#0593C6] transition-colors">
-                Unggah Jurnal Baru
-              </h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Publikasikan naskah riset dalam format PDF atau DOCX.
-              </p>
-            </div>
-
-            <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-bold text-[#0593C6]">
-              <span>Mulai Unggah →</span>
-              <PlusCircle size={16} />
-            </div>
-          </div>
-
-          {/* Card 2: Explore & Search */}
-          <div
-            onClick={() => navigate('/search')}
-            className="p-6 bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#0F172A] hover:shadow-hard cursor-pointer transition-all group space-y-4 flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="w-12 h-12 bg-[#D83995] text-white flex items-center justify-center shadow-hard-sm">
-                <Search size={22} />
+              <div className="pt-4 border-t border-academic-border flex items-center justify-between text-xs font-semibold text-academic-primary">
+                <span>Mulai Unggah</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-[#0F172A] group-hover:text-[#0593C6] transition-colors">
-                Jelajahi Repositori
-              </h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Temukan publikasi ilmiah dengan fitur smart search, filter rentang tahun, dan metrik sitasi.
-              </p>
-            </div>
+            </Card>
+          </Link>
 
-            <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-bold text-[#0593C6]">
-              <span>Cari Publikasi →</span>
-            </div>
-          </div>
-
-          {/* Card 3: History & Bookmarks */}
-          <div
-            onClick={() => navigate('/history')}
-            className="p-6 bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#0F172A] hover:shadow-hard cursor-pointer transition-all group space-y-4 flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="w-12 h-12 bg-[#0F172A] text-white flex items-center justify-center shadow-hard-sm">
-                <History size={22} />
+          <Link to="/search" className="block group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35">
+            <Card variant="interactive" className="p-6 h-full flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="w-11 h-11 rounded-xl bg-academic-accentSoft text-academic-accent flex items-center justify-center">
+                  <Search size={20} aria-hidden="true" />
+                </div>
+                <h2 className="text-lg font-bold text-academic-heading group-hover:text-academic-primary transition-colors duration-150">
+                  Jelajahi Repositori
+                </h2>
+                <p className="text-xs sm:text-sm text-academic-muted leading-relaxed">
+                  Temukan publikasi ilmiah dengan pencarian cerdas, filter tahun, dan peringkat ulasan.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-[#0F172A] group-hover:text-[#0593C6] transition-colors">
-                Riwayat & Simpanan
-              </h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Akses cepat ke daftar artikel yang pernah Anda baca atau tandai sebagai referensi penting untuk penelitian mendatang.
-              </p>
-            </div>
+              <div className="pt-4 border-t border-academic-border flex items-center justify-between text-xs font-semibold text-academic-primary">
+                <span>Cari Publikasi</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </div>
+            </Card>
+          </Link>
 
-            <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-bold text-[#0593C6]">
-              <span>Buka Riwayat →</span>
-            </div>
-          </div>
-
+          <Link to="/history" className="block group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35">
+            <Card variant="interactive" className="p-6 h-full flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="w-11 h-11 rounded-xl bg-academic-subtle text-academic-heading flex items-center justify-center">
+                  <History size={20} aria-hidden="true" />
+                </div>
+                <h2 className="text-lg font-bold text-academic-heading group-hover:text-academic-primary transition-colors duration-150">
+                  Riwayat &amp; Tersimpan
+                </h2>
+                <p className="text-xs sm:text-sm text-academic-muted leading-relaxed">
+                  Akses cepat daftar artikel yang pernah Anda baca atau tandai sebagai referensi penting.
+                </p>
+              </div>
+              <div className="pt-4 border-t border-academic-border flex items-center justify-between text-xs font-semibold text-academic-primary">
+                <span>Buka Arsip</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </div>
+            </Card>
+          </Link>
         </section>
 
-      </main>
+        <ScatteredBooksStack3D />
+      </div>
 
-      {/* Upgrade Modal */}
-      {showUpgradeModal && (
-        <UpgradeModal onClose={() => setShowUpgradeModal(false)} />
-      )}
-    </div>
+      {showUpgradeModal && <UpgradeModal onClose={() => setShowUpgradeModal(false)} />}
+    </>
   );
 }

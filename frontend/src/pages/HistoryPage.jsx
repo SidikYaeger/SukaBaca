@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { History, Bookmark, ArrowLeft, BookOpen } from 'lucide-react';
-import Header from '../components/layout/Header';
-import SidebarDrawer from '../components/layout/SidebarDrawer';
 import JournalCard from '../components/journal/JournalCard';
-import { Skeleton } from '../components/common/UIPrimitives';
+import { Button, Card, Skeleton } from '../components/common/UIPrimitives';
 import { journalService } from '../services/journal.service';
+import { cardRevealClass } from '../hooks/useStaggeredReveal';
 
 export default function HistoryPage() {
-  const [activeTab, setActiveTab] = useState('saved'); // 'saved' or 'history'
+  const [activeTab, setActiveTab] = useState('saved');
   const [savedJournals, setSavedJournals] = useState([]);
   const [readingHistory, setReadingHistory] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -24,7 +22,7 @@ export default function HistoryPage() {
       try {
         const [saved, hist] = await Promise.all([
           journalService.getUserBookmarks(),
-          journalService.getUserHistory()
+          journalService.getUserHistory(),
         ]);
         if (!isMounted) return;
         setSavedJournals(saved);
@@ -37,7 +35,9 @@ export default function HistoryPage() {
     };
 
     loadData();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleToggleBookmark = async (id) => {
@@ -52,100 +52,96 @@ export default function HistoryPage() {
   const currentList = activeTab === 'saved' ? savedJournals : readingHistory;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#334155] font-sans selection:bg-[#0593C6] selection:text-white">
-      <Header onMenuClick={() => setDrawerOpen(true)} />
-      <SidebarDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
+    <div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
+      <div className="flex items-center justify-between">
+        <Button variant="secondary" size="sm" icon={ArrowLeft} onClick={() => navigate('/upload')}>
+          Kembali ke Dashboard
+        </Button>
+        <span className="text-xs text-academic-muted">Arsip Pribadi</span>
+      </div>
 
-      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-8 py-8 w-full space-y-6">
-        
-        {/* Header Breadcrumb */}
-        <div className="flex items-center justify-between">
+      {/* Tab Selector */}
+      <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-academic-subtle border border-academic-border self-start">
           <button
-            onClick={() => navigate('/upload')}
-            className="dokmeh-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1.5"
+            type="button"
+            onClick={() => setActiveTab('saved')}
+            aria-pressed={activeTab === 'saved'}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35 ${
+              activeTab === 'saved'
+                ? 'bg-academic-elevated text-academic-heading shadow-soft-xs'
+                : 'text-academic-muted hover:text-academic-heading'
+            }`}
           >
-            <ArrowLeft size={14} />
-            <span>Kembali ke Workspace</span>
+            <Bookmark size={14} aria-hidden="true" />
+            <span className="tabular-nums">Jurnal Tersimpan ({savedJournals.length})</span>
           </button>
 
-          <span className="text-xs text-[#64748B] font-mono uppercase tracking-wider">
-            Personal Archive
-          </span>
+          <button
+            type="button"
+            onClick={() => setActiveTab('history')}
+            aria-pressed={activeTab === 'history'}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35 ${
+              activeTab === 'history'
+                ? 'bg-academic-elevated text-academic-heading shadow-soft-xs'
+                : 'text-academic-muted hover:text-academic-heading'
+            }`}
+          >
+            <History size={14} aria-hidden="true" />
+            <span className="tabular-nums">Riwayat Baca ({readingHistory.length})</span>
+          </button>
         </div>
 
-        {/* Tab Selector */}
-        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#F8FAFC] border border-[#CBD5E1] shadow-hard-sm">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('saved')}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold border transition-all ${
-                activeTab === 'saved'
-                  ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-hard-sm'
-                  : 'bg-[#FFFFFF] text-[#64748B] border-[#CBD5E1] hover:text-[#0F172A]'
-              }`}
-            >
-              <Bookmark size={14} />
-              <span className="tabular-nums">Jurnal Tersimpan ({savedJournals.length})</span>
-            </button>
+        <span className="text-xs text-academic-muted">
+          {activeTab === 'saved'
+            ? 'Daftar jurnal yang ditandai untuk referensi mendatang.'
+            : 'Daftar publikasi yang telah Anda telaah sebelumnya.'}
+        </span>
+      </Card>
 
-            <button
-              onClick={() => setActiveTab('history')}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold border transition-all ${
-                activeTab === 'history'
-                  ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-hard-sm'
-                  : 'bg-[#FFFFFF] text-[#64748B] border-[#CBD5E1] hover:text-[#0F172A]'
-              }`}
-            >
-              <History size={14} />
-              <span className="tabular-nums">Riwayat Baca ({readingHistory.length})</span>
-            </button>
+      {/* Results List */}
+      {loading ? (
+        <div className="space-y-4">
+          {[1, 2, 3].map((n) => (
+            <Card key={n} className="p-6 space-y-3">
+              <Skeleton className="w-20 h-5" />
+              <Skeleton className="w-3/4 h-6" />
+              <Skeleton className="w-full h-12" />
+            </Card>
+          ))}
+        </div>
+      ) : currentList.length === 0 ? (
+        <Card className="p-12 text-center space-y-3">
+          <div className="mx-auto w-12 h-12 rounded-xl bg-academic-subtle text-academic-muted flex items-center justify-center">
+            <BookOpen size={22} aria-hidden="true" />
           </div>
-
-          <span className="text-xs text-[#64748B]">
+          <h2 className="text-base font-bold text-academic-heading">
+            {activeTab === 'saved' ? 'Belum Ada Jurnal Tersimpan' : 'Riwayat Baca Masih Kosong'}
+          </h2>
+          <p className="text-xs text-academic-muted">
             {activeTab === 'saved'
-              ? 'Daftar jurnal yang ditandai untuk referensi mendatang.'
-              : 'Daftar publikasi yang telah Anda telaah sebelumnya.'}
-          </span>
-        </div>
-
-        {/* Results List */}
-        {loading ? (
-          <div className="space-y-4">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="p-6 bg-white border border-[#E2E8F0] space-y-3">
-                <Skeleton className="w-20 h-5" />
-                <Skeleton className="w-3/4 h-6" />
-                <Skeleton className="w-full h-12" />
-              </div>
-            ))}
-          </div>
-        ) : currentList.length === 0 ? (
-          <div className="p-12 text-center text-xs text-[#64748B] space-y-3 border border-[#CBD5E1] bg-[#F8FAFC]">
-            <BookOpen size={32} className="mx-auto text-[#0F172A]" />
-            <h3 className="text-base font-bold text-[#0F172A]">
-              {activeTab === 'saved' ? 'Belum Ada Jurnal Tersimpan' : 'Riwayat Baca Masih Kosong'}
-            </h3>
-            <button
-              onClick={() => navigate('/search')}
-              className="dokmeh-btn-primary !py-2 !px-4 text-xs font-semibold"
-            >
+              ? 'Simpan jurnal dari hasil pencarian untuk membangun daftar referensi Anda.'
+              : 'Mulai jelajahi repositori dan buka artikel untuk mencatat riwayat baca.'}
+          </p>
+          <div className="pt-1">
+            <Button variant="primary" size="sm" onClick={() => navigate('/search')}>
               Cari Jurnal Sekarang
-            </button>
+            </Button>
           </div>
-        ) : (
-          <div className="space-y-4">
-            {currentList.map((journal) => (
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {currentList.map((journal, idx) => (
+            <div key={journal.id} className={cardRevealClass(idx)}>
               <JournalCard
-                key={journal.id}
                 journal={{ ...journal, isSaved: activeTab === 'saved' ? true : journal.isSaved }}
                 onToggleBookmark={activeTab === 'saved' ? (jid) => handleToggleBookmark(jid) : null}
                 onDownload={(jid, fname) => journalService.downloadJournal(jid, fname)}
               />
-            ))}
-          </div>
-        )}
-
-      </main>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
