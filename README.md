@@ -100,19 +100,6 @@ SukaBaca-main/
 4. Open a Pull Request with a clear description and reference to an issue.
 5. Ensure the CI pipeline passes before merging.
 
----
-
-## 📦 Changelog
-### 2026‑11‑29
-- Implemented collision‑based opacity fading for floating 3D books on the Home page.
-- Fixed syntax errors in `FloatingBooks3D.jsx` and `ScatteredBooksStack3D.jsx`.
-- Updated README with detailed project overview and installation steps.
-
----
-
-## 📄 License & Team
-SukaBaca is released under the **MIT License**.
-
 **Developed by** the IMK (Interaction Design) class project team, 2026‑2027.
 
 ---
