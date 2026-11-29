@@ -1,23 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Star, Download, Eye, ArrowLeft, FileText, Bookmark } from 'lucide-react';
+import { Star, Download, Eye, ArrowLeft, FileText, Bookmark, Trash2, AlertCircle } from 'lucide-react';
 import ReviewSection from '../components/journal/ReviewSection';
 import AiSummarizerPanel from '../components/journal/AiSummarizerPanel';
 import { Badge, Button, Card, Skeleton } from '../components/common/UIPrimitives';
-import { journalService } from '../services/journal.service';
+import { journalService, canManageJournal } from '../services/journal.service';
 import { reviewService } from '../services/review.service';
 import { useAuth } from '../context/AuthContext';
 
 export default function ArticleDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, profile } = useAuth();
 
   const [journal, setJournal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [summaries, setSummaries] = useState([]);
   const [reviewsData, setReviewsData] = useState({ reviews: [], averageRating: 0, totalReviews: 0 });
   const [downloading, setDownloading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -94,6 +96,24 @@ export default function ArticleDetailPage() {
     setReviewsData(updated);
   };
 
+  const handleDeleteJournal = async () => {
+    if (!journal || deleting) return;
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus jurnal "${journal.title}"?`)) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await journalService.deleteJournal(journal.id);
+      navigate('/search', { replace: true });
+    } catch (err) {
+      setDeleteError(err.message || 'Gagal menghapus jurnal.');
+      setDeleting(false);
+    }
+  };
+
+  const canDelete = canManageJournal(journal, { isAuthenticated, user, profile });
+
   if (loading) {
     return (
       <div className="flex-1 max-w-5xl mx-auto px-4 sm:px-8 py-8 w-full space-y-6">
@@ -167,8 +187,30 @@ export default function ArticleDetailPage() {
               {downloading ? 'Mengunduh…' : 'Unduh Berkas'}
             </Button>
           )}
+
+          {canDelete && (
+            <Button
+              variant="danger"
+              size="sm"
+              icon={Trash2}
+              loading={deleting}
+              onClick={handleDeleteJournal}
+            >
+              {deleting ? 'Menghapus…' : 'Hapus'}
+            </Button>
+          )}
         </div>
       </div>
+
+      {deleteError && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2"
+        >
+          <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
+          <span>{deleteError}</span>
+        </div>
+      )}
 
       {/* Article Primary Overview Card */}
       <Card variant="elevated" className="p-6 sm:p-10 space-y-6">

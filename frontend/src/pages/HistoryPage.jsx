@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { History, Bookmark, ArrowLeft, BookOpen } from 'lucide-react';
+import { History, Bookmark, ArrowLeft, BookOpen, AlertCircle } from 'lucide-react';
 import JournalCard from '../components/journal/JournalCard';
 import { Button, Card, Skeleton } from '../components/common/UIPrimitives';
-import { journalService } from '../services/journal.service';
+import { journalService, canManageJournal } from '../services/journal.service';
+import { useAuth } from '../context/AuthContext';
 import { cardRevealClass } from '../hooks/useStaggeredReveal';
 
 export default function HistoryPage() {
@@ -11,6 +12,8 @@ export default function HistoryPage() {
   const [savedJournals, setSavedJournals] = useState([]);
   const [readingHistory, setReadingHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState('');
+  const { isAuthenticated, user, profile } = useAuth();
 
   const navigate = useNavigate();
 
@@ -46,6 +49,20 @@ export default function HistoryPage() {
       setSavedJournals((prev) => prev.filter((j) => j.id !== id));
     } catch {
       // Ignore
+    }
+  };
+
+  const handleDeleteJournal = async (journal) => {
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus jurnal "${journal.title}"?`)) {
+      return;
+    }
+    setActionError('');
+    try {
+      await journalService.deleteJournal(journal.id);
+      setSavedJournals((prev) => prev.filter((j) => j.id !== journal.id));
+      setReadingHistory((prev) => prev.filter((j) => j.id !== journal.id));
+    } catch (err) {
+      setActionError(err.message || 'Gagal menghapus jurnal.');
     }
   };
 
@@ -100,6 +117,15 @@ export default function HistoryPage() {
       </Card>
 
       {/* Results List */}
+      {actionError && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2.5"
+        >
+          <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+          <span>{actionError}</span>
+        </div>
+      )}
       {loading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((n) => (
@@ -137,6 +163,11 @@ export default function HistoryPage() {
                 journal={{ ...journal, isSaved: activeTab === 'saved' ? true : journal.isSaved }}
                 onToggleBookmark={activeTab === 'saved' ? (jid) => handleToggleBookmark(jid) : null}
                 onDownload={(jid, fname) => journalService.downloadJournal(jid, fname)}
+                onDelete={
+                  canManageJournal(journal, { isAuthenticated, user, profile })
+                    ? handleDeleteJournal
+                    : null
+                }
               />
             </div>
           ))}

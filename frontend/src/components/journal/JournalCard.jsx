@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Download, Bookmark, Star, BookOpen, ArrowUpRight } from 'lucide-react';
+import { Eye, Download, Bookmark, Star, BookOpen, ArrowUpRight, Trash2 } from 'lucide-react';
 import { Badge, Card } from '../common/UIPrimitives';
 
-export default function JournalCard({ journal, onToggleBookmark, onDownload }) {
+export default function JournalCard({ journal, onToggleBookmark, onDownload, onDelete }) {
   const detailUrl = `/article/${journal.id}`;
   const readerUrl = `/view/${journal.id}`;
 
@@ -56,6 +56,18 @@ export default function JournalCard({ journal, onToggleBookmark, onDownload }) {
               className="p-2 rounded-lg border border-academic-border bg-academic-elevated text-academic-muted hover:text-academic-primary hover:border-academic-primaryTintBorder hover:bg-academic-primarySoft/40 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
             >
               <Download size={15} aria-hidden="true" />
+            </button>
+          )}
+
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(journal)}
+              aria-label="Hapus jurnal"
+              title="Hapus jurnal"
+              className="p-2 rounded-lg border border-academic-border bg-academic-elevated text-academic-muted hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
+            >
+              <Trash2 size={15} aria-hidden="true" />
             </button>
           )}
         </div>
