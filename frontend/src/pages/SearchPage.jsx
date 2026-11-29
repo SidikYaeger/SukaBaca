@@ -14,7 +14,7 @@ import {
 import JournalCard from '../components/journal/JournalCard';
 import JournalFilterSidebar from '../components/journal/JournalFilterSidebar';
 import { Button, Card, Input, Select, Skeleton } from '../components/common/UIPrimitives';
-import { journalService } from '../services/journal.service';
+import { journalService, canManageJournal } from '../services/journal.service';
 import { SORT_OPTIONS } from '../config/app.config';
 import { useAuth } from '../context/AuthContext';
 import { cardRevealClass } from '../hooks/useStaggeredReveal';
@@ -53,7 +53,7 @@ export default function SearchPage() {
     useAnimatedPresence(mobileFilterOpen, 190);
 
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user, profile } = useAuth();
 
   // Keep controlled search input synced on browser Back/Forward
   useEffect(() => {
@@ -225,6 +225,18 @@ export default function SearchPage() {
       await journalService.downloadJournal(id, fileName);
     } catch {
       // Ignore
+    }
+  };
+
+  const handleDeleteJournal = async (journal) => {
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus jurnal "${journal.title}"?`)) {
+      return;
+    }
+    try {
+      await journalService.deleteJournal(journal.id);
+      setJournals((prev) => prev.filter((j) => j.id !== journal.id));
+    } catch (err) {
+      setSearchError(err.message || 'Gagal menghapus jurnal.');
     }
   };
 
@@ -537,6 +549,11 @@ export default function SearchPage() {
                     journal={journal}
                     onToggleBookmark={handleToggleBookmark}
                     onDownload={handleDownloadFile}
+                    onDelete={
+                      canManageJournal(journal, { isAuthenticated, user, profile })
+                        ? handleDeleteJournal
+                        : null
+                    }
                   />
                 </div>
               ))}

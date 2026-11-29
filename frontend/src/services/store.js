@@ -35,6 +35,9 @@ export const store = {
   addJournal(j) {
     return journalService.uploadJournal(j);
   },
+  deleteJournal(id) {
+    return journalService.deleteJournal(id);
+  },
   downloadJournal(id, fileName) {
     return journalService.downloadJournal(id, fileName);
   },

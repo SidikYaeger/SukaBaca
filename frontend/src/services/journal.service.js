@@ -7,6 +7,7 @@ import { request } from './api.client';
 export const normalizeJournal = (j) => ({
   id: j.id ?? j.journalId,
   ownerId: j.ownerId != null ? j.ownerId : (j.user ? j.user.id : null),
+  ownerUsername: j.user?.username || null,
   title: j.title || 'Untitled Publication',
   snippet: j.snippet || (j.content ? j.content.slice(0, 160) + '...' : ''),
   content: j.content || '',
@@ -34,6 +35,17 @@ const normalizeSummary = (item) => {
     content: item.isi || item.content || '',
     tanggalDibuat: item.tanggalDibuat || null
   };
+};
+
+export const canManageJournal = (journal, auth) => {
+  if (!journal || !auth?.isAuthenticated) return false;
+  const profile = auth.profile;
+  if (profile?.role && String(profile.role).toLowerCase() === 'admin') return true;
+  if (profile?.userId != null && journal.ownerId != null) {
+    return Number(profile.userId) === Number(journal.ownerId);
+  }
+  const actorUsername = profile?.username || auth.user;
+  return Boolean(actorUsername && journal.ownerUsername && actorUsername === journal.ownerUsername);
 };
 
 export const journalService = {
@@ -78,6 +90,12 @@ export const journalService = {
       body: formData
     });
     return normalizeJournal(data);
+  },
+
+  async deleteJournal(id) {
+    return await request(API_ENDPOINTS.JOURNAL_BY_ID(id), {
+      method: 'DELETE'
+    });
   },
 
   async downloadJournal(id, fileName = 'journal.pdf') {
