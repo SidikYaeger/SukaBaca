@@ -1,3 +1,5 @@
+import { THEME_TOKENS } from './src/config/theme.tokens.js';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -6,48 +8,49 @@ export default {
   ],
   theme: {
     extend: {
-      borderRadius: {
-        none: '0px',
-        sm: '0px',
-        DEFAULT: '0px',
-        md: '0px',
-        lg: '0px',
-        xl: '0px',
-        '2xl': '0px',
-        '3xl': '0px',
-        full: '0px',
-      },
       colors: {
         academic: {
-          canvas: '#FFFFFF',
-          surface: '#F8FAFC',
-          card: '#FFFFFF',
-          input: '#FFFFFF',
-          border: '#E2E8F0',
-          borderDark: '#0F172A',
-          inputBorder: '#CBD5E1',
-          primary: '#0593C6',
-          primaryHover: '#0479A4',
-          accent: '#D83995',
-          heading: '#0F172A',
-          body: '#334155',
-          muted: '#64748B',
-          dim: '#94A3B8'
-        }
+          canvas: THEME_TOKENS.colors.canvas,
+          elevated: THEME_TOKENS.colors.elevated,
+          subtle: THEME_TOKENS.colors.subtle,
+          border: THEME_TOKENS.colors.border,
+          borderStrong: THEME_TOKENS.colors.borderStrong,
+          primary: THEME_TOKENS.colors.primary,
+          primaryHover: THEME_TOKENS.colors.primaryHover,
+          primaryActive: THEME_TOKENS.colors.primaryActive,
+          primarySoft: THEME_TOKENS.colors.primarySoft,
+          primaryTintBorder: THEME_TOKENS.colors.primaryTintBorder,
+          accent: THEME_TOKENS.colors.accent,
+          accentHover: THEME_TOKENS.colors.accentHover,
+          accentActive: THEME_TOKENS.colors.accentActive,
+          accentSoft: THEME_TOKENS.colors.accentSoft,
+          accentText: THEME_TOKENS.colors.accentText,
+          accentTintBorder: THEME_TOKENS.colors.accentTintBorder,
+          heading: THEME_TOKENS.colors.inkHeading,
+          headingMuted: THEME_TOKENS.colors.inkHeadingMuted,
+          body: THEME_TOKENS.colors.inkBody,
+          bodyMuted: THEME_TOKENS.colors.inkBodyMuted,
+          muted: THEME_TOKENS.colors.inkMuted,
+          dim: THEME_TOKENS.colors.inkPlaceholder,
+        },
+      },
+      borderRadius: {
+        md: THEME_TOKENS.radii.md,
+        lg: THEME_TOKENS.radii.lg,
+        xl: THEME_TOKENS.radii.xl,
+        '2xl': THEME_TOKENS.radii['2xl'],
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-        mono: ['"JetBrains Mono"', '"Space Mono"', 'monospace'],
+        sans: THEME_TOKENS.fonts.sans,
+        mono: THEME_TOKENS.fonts.mono,
       },
       boxShadow: {
-        none: 'none',
-        hard: '2px 2px 0px #0F172A',
-        'hard-sm': '1px 1px 0px #0F172A',
-        'hard-primary': '2px 2px 0px #0593C6',
-        'hard-accent': '2px 2px 0px #D83995',
-        subtle: '0 1px 2px rgba(15, 23, 42, 0.05)',
-      }
+        'soft-xs': THEME_TOKENS.shadows.xs,
+        'soft-card': THEME_TOKENS.shadows.card,
+        'soft-elevated': THEME_TOKENS.shadows.elevated,
+        'soft-modal': THEME_TOKENS.shadows.modal,
+      },
     },
   },
   plugins: [],
-}
+};

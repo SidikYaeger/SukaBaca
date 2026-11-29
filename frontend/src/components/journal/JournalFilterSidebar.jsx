@@ -1,5 +1,32 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
+import { ChevronDown, RotateCcw } from 'lucide-react';
 import { JOURNAL_CATEGORIES, FILE_FORMATS, RATING_FILTER_OPTIONS } from '../../config/app.config';
+import { Card, Input, Select } from '../common/UIPrimitives';
+
+function FilterSection({ title, defaultOpen = true, children }) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="border-t border-academic-border pt-4">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between text-left text-xs font-bold text-academic-heading tracking-tight mb-2.5 cursor-pointer group rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          size={14}
+          className={`text-academic-muted group-hover:text-academic-heading transition-transform duration-150 ${
+            open ? 'rotate-180' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+      {open && <div>{children}</div>}
+    </div>
+  );
+}
 
 export default function JournalFilterSidebar({
   pubDateRange,
@@ -21,212 +48,186 @@ export default function JournalFilterSidebar({
   yearCounts = {},
   onResetFilters,
 }) {
+  const instanceId = useId();
+
   return (
-    <aside className="p-5 bg-[#F8FAFC] border border-[#CBD5E1] shadow-hard-sm space-y-6 text-xs text-[#334155]">
-      
-      {/* 1. Header & Reset Action */}
-      <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
-        <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
-          Filter Hasil
-        </h4>
-        <button
-          type="button"
-          onClick={onResetFilters}
-          className="text-[#0593C6] hover:underline cursor-pointer font-semibold text-[11px]"
-        >
-          Reset Semua
-        </button>
-      </div>
-
-      {/* 2. Publication Date Range */}
-      <div className="space-y-2">
-        <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
-          Tahun Publikasi
-        </h4>
-        <div className="space-y-1.5">
-          <label className="dokmeh-radio-label">
-            <input
-              type="radio"
-              name="pub_date"
-              checked={pubDateRange === ''}
-              onChange={() => setPubDateRange('')}
-            />
-            <span>Semua tahun</span>
-          </label>
-
-          <label className="dokmeh-radio-label">
-            <input
-              type="radio"
-              name="pub_date"
-              checked={pubDateRange === '1'}
-              onChange={() => setPubDateRange('1')}
-            />
-            <span>1 tahun terakhir</span>
-          </label>
-
-          <label className="dokmeh-radio-label">
-            <input
-              type="radio"
-              name="pub_date"
-              checked={pubDateRange === '5'}
-              onChange={() => setPubDateRange('5')}
-            />
-            <span>5 tahun terakhir</span>
-          </label>
-
-          <label className="dokmeh-radio-label">
-            <input
-              type="radio"
-              name="pub_date"
-              checked={pubDateRange === '10'}
-              onChange={() => setPubDateRange('10')}
-            />
-            <span>10 tahun terakhir</span>
-          </label>
-
-          <label className="dokmeh-radio-label">
-            <input
-              type="radio"
-              name="pub_date"
-              checked={pubDateRange === 'custom'}
-              onChange={() => setPubDateRange('custom')}
-            />
-            <span>Rentang Khusus</span>
-          </label>
+    <aside aria-label="Filter pencarian jurnal">
+      <Card className="p-5 space-y-4 text-xs text-academic-body">
+        {/* Header & Reset Action */}
+        <div className="flex items-center justify-between pb-1">
+          <h2 className="text-sm font-bold text-academic-heading tracking-tight">
+            Filter Hasil
+          </h2>
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="inline-flex items-center gap-1 text-academic-primary hover:text-academic-primaryHover cursor-pointer font-semibold text-xs transition-colors duration-150 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
+          >
+            <RotateCcw size={12} aria-hidden="true" />
+            <span>Reset</span>
+          </button>
         </div>
 
-        {pubDateRange === 'custom' && (
-          <div className="flex items-center gap-2 pt-2">
-            <input
-              type="text"
-              placeholder="Dari"
-              value={customMinYear}
-              onChange={(e) => setCustomMinYear(e.target.value)}
-              className="dokmeh-input !py-1 text-center font-mono text-xs tabular-nums"
-              maxLength={4}
-            />
-            <span className="text-[#94A3B8]">—</span>
-            <input
-              type="text"
-              placeholder="Sampai"
-              value={customMaxYear}
-              onChange={(e) => setCustomMaxYear(e.target.value)}
-              className="dokmeh-input !py-1 text-center font-mono text-xs tabular-nums"
-              maxLength={4}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* 3. Text & File Availability */}
-      <div className="border-t border-[#E2E8F0] pt-4 space-y-2">
-        <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
-          Ketersediaan Teks
-        </h4>
-        <div className="space-y-1.5">
-          <label className="dokmeh-checkbox-label">
-            <input
-              type="checkbox"
-              checked={onlyAbstract}
-              onChange={(e) => setOnlyAbstract(e.target.checked)}
-            />
-            <span>Abstract tersedia</span>
-          </label>
-
-          <label className="dokmeh-checkbox-label">
-            <input
-              type="checkbox"
-              checked={onlyWithFile}
-              onChange={(e) => setOnlyWithFile(e.target.checked)}
-            />
-            <span>Berkas unduhan tersedia</span>
-          </label>
-        </div>
-      </div>
-
-      {/* 4. Category Filter */}
-      <div className="border-t border-[#E2E8F0] pt-4 space-y-2">
-        <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
-          Bidang Keilmuan
-        </h4>
-        <select
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-          className="dokmeh-select w-full"
-        >
-          <option value="">Semua Kategori</option>
-          {JOURNAL_CATEGORIES.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* 5. Format Filter */}
-      <div className="border-t border-[#E2E8F0] pt-4 space-y-2">
-        <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
-          Format Berkas
-        </h4>
-        <div className="flex gap-2">
-          {FILE_FORMATS.map((fmt) => (
-            <button
-              key={fmt}
-              type="button"
-              onClick={() => setSelectedFormat(fmt === 'ALL' ? '' : fmt)}
-              className={`flex-1 py-1.5 text-xs font-semibold border transition-all ${
-                (fmt === 'ALL' && !selectedFormat) || selectedFormat === fmt
-                  ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-hard-sm'
-                  : 'bg-[#FFFFFF] text-[#64748B] border-[#CBD5E1] hover:border-[#0F172A]'
-              }`}
-            >
-              {fmt}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 6. Minimum Rating Filter */}
-      {setMinRating && (
-        <div className="border-t border-[#E2E8F0] pt-4 space-y-2">
-          <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
-            Rating Minimum
-          </h4>
-          <div className="space-y-1.5">
-            {RATING_FILTER_OPTIONS.map((opt) => (
-              <label key={opt.value || 'all'} className="dokmeh-radio-label">
+        {/* Publication Date Range */}
+        <FilterSection title="Tahun Publikasi">
+          <div className="space-y-2">
+            {[
+              { value: '', label: 'Semua tahun' },
+              { value: '1', label: '1 tahun terakhir' },
+              { value: '5', label: '5 tahun terakhir' },
+              { value: '10', label: '10 tahun terakhir' },
+              { value: 'custom', label: 'Rentang khusus' },
+            ].map((opt) => (
+              <label
+                key={opt.value || 'all-years'}
+                className="flex items-center gap-2.5 cursor-pointer text-xs text-academic-body hover:text-academic-heading select-none"
+              >
                 <input
                   type="radio"
-                  name="min_rating"
-                  checked={String(minRating || '') === opt.value}
-                  onChange={() => setMinRating(opt.value)}
+                  name={`${instanceId}-pub_date`}
+                  checked={pubDateRange === opt.value}
+                  onChange={() => setPubDateRange(opt.value)}
+                  className="accent-academic-primary w-3.5 h-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-academic-primary/35"
                 />
                 <span>{opt.label}</span>
               </label>
             ))}
           </div>
-        </div>
-      )}
 
-      {/* 6. Results By Year Counts */}
-      {Object.keys(yearCounts).length > 0 && (
-        <div className="border-t border-[#E2E8F0] pt-4">
-          <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono mb-2">
-            Statistik Publikasi
-          </h4>
-          <div className="space-y-1 max-h-32 overflow-y-auto pr-1">
-            {Object.entries(yearCounts).map(([yr, count]) => (
-              <div key={yr} className="flex items-center justify-between text-xs py-0.5">
-                <span className="font-mono text-[#64748B] tabular-nums">{yr}</span>
-                <span className="font-mono font-bold text-[#0F172A] bg-[#FFFFFF] px-1.5 border border-[#CBD5E1] tabular-nums">
-                  {count}
-                </span>
-              </div>
-            ))}
+          {pubDateRange === 'custom' && (
+            <div className="flex items-center gap-2 pt-3">
+              <Input
+                type="text"
+                size="sm"
+                inputMode="numeric"
+                aria-label="Tahun mulai"
+                placeholder="Dari…"
+                value={customMinYear}
+                onChange={(e) => setCustomMinYear(e.target.value)}
+                className="text-center font-sans"
+                maxLength={4}
+              />
+              <span className="text-academic-dim" aria-hidden="true">—</span>
+              <Input
+                type="text"
+                size="sm"
+                inputMode="numeric"
+                aria-label="Tahun akhir"
+                placeholder="Sampai…"
+                value={customMaxYear}
+                onChange={(e) => setCustomMaxYear(e.target.value)}
+                className="text-center font-sans"
+                maxLength={4}
+              />
+            </div>
+          )}
+        </FilterSection>
+
+        {/* Text & File Availability */}
+        <FilterSection title="Ketersediaan Naskah">
+          <div className="space-y-2">
+            <label className="flex items-center gap-2.5 cursor-pointer text-xs text-academic-body hover:text-academic-heading select-none">
+              <input
+                type="checkbox"
+                checked={onlyAbstract}
+                onChange={(e) => setOnlyAbstract(e.target.checked)}
+                className="accent-academic-primary w-3.5 h-3.5 rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-academic-primary/35"
+              />
+              <span>Abstrak tersedia</span>
+            </label>
+
+            <label className="flex items-center gap-2.5 cursor-pointer text-xs text-academic-body hover:text-academic-heading select-none">
+              <input
+                type="checkbox"
+                checked={onlyWithFile}
+                onChange={(e) => setOnlyWithFile(e.target.checked)}
+                className="accent-academic-primary w-3.5 h-3.5 rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-academic-primary/35"
+              />
+              <span>Berkas unduhan tersedia</span>
+            </label>
           </div>
-        </div>
-      )}
+        </FilterSection>
 
+        {/* Category Filter */}
+        <FilterSection title="Bidang Keilmuan">
+          <Select
+            aria-label="Pilih bidang keilmuan"
+            size="sm"
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+          >
+            <option value="">Semua Kategori</option>
+            {JOURNAL_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </Select>
+        </FilterSection>
+
+        {/* Format Filter */}
+        <FilterSection title="Format Berkas">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-academic-subtle border border-academic-border">
+            {FILE_FORMATS.map((fmt) => {
+              const active = (fmt === 'ALL' && !selectedFormat) || selectedFormat === fmt;
+              return (
+                <button
+                  key={fmt}
+                  type="button"
+                  onClick={() => setSelectedFormat(fmt === 'ALL' ? '' : fmt)}
+                  aria-pressed={active}
+                  className={`py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35 ${
+                    active
+                      ? 'bg-academic-elevated text-academic-heading shadow-soft-xs'
+                      : 'text-academic-muted hover:text-academic-heading'
+                  }`}
+                >
+                  {fmt === 'ALL' ? 'Semua' : fmt}
+                </button>
+              );
+            })}
+          </div>
+        </FilterSection>
+
+        {/* Minimum Rating Filter */}
+        {setMinRating && (
+          <FilterSection title="Rating Minimum">
+            <div className="space-y-2">
+              {RATING_FILTER_OPTIONS.map((opt) => (
+                <label
+                  key={opt.value || 'all'}
+                  className="flex items-center gap-2.5 cursor-pointer text-xs text-academic-body hover:text-academic-heading select-none"
+                >
+                  <input
+                    type="radio"
+                    name={`${instanceId}-min_rating`}
+                    checked={String(minRating || '') === opt.value}
+                    onChange={() => setMinRating(opt.value)}
+                    className="accent-academic-primary w-3.5 h-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-academic-primary/35"
+                  />
+                  <span>{opt.label}</span>
+                </label>
+              ))}
+            </div>
+          </FilterSection>
+        )}
+
+        {/* Results By Year Counts */}
+        {Object.keys(yearCounts).length > 0 && (
+          <FilterSection title="Statistik Publikasi" defaultOpen={false}>
+            <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+              {Object.entries(yearCounts).map(([yr, count]) => (
+                <div key={yr} className="flex items-center justify-between text-xs py-0.5">
+                  <span className="font-sans text-academic-muted">{yr}</span>
+                  <span className="font-sans font-semibold text-academic-heading bg-academic-subtle px-2 py-0.5 rounded-md">
+                    {count}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </FilterSection>
+        )}
+      </Card>
     </aside>
   );
 }

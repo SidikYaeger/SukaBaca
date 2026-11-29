@@ -1,153 +1,107 @@
-# SukaBaca — Academic Repository & Research Discovery Platform
+# SukaBaca – Academic Repository & Research Discovery Platform
 
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-18.3.1-blue.svg)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4.17-38bdf8.svg)](https://tailwindcss.com/)
-[![Java](https://img.shields.io/badge/Java-21%20LTS-orange.svg)](https://adoptium.net/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-00758f.svg)](https://www.mysql.com/)
+## 📖 Overview
+SukaBaca is a modern, AI‑enhanced platform for storing, discovering, and summarizing scholarly articles. It provides a unified workspace where students, lecturers, and researchers can:
+- Upload and manage journal PDFs.
+- Search across multiple criteria (keyword, topic, author, year, etc.).
+- Generate concise AI‑driven summaries of full‑text papers.
+- Discuss and review publications with peers.
 
-SukaBaca adalah platform repositori dan sistem manajemen jurnal ilmiah (*Research Journal Management & Discovery System*) modern yang dirancang untuk mempermudah civitas akademika—mahasiswa, dosen, dan peneliti—dalam menyimpan, mengarsipkan, menelusuri, dan mengekstrak intisari publikasi ilmiah secara cerdas dengan bantuan kecerdasan buatan (*AI-powered scientific summarization*).
-
----
-
-## 1. Latar Belakang & Tujuan Proyek
-
-Berdasarkan analisis kebutuhan akademis pada laporan perancangan antarmuka (*Laporan Tugas Besar Interaksi Manusia & Komputer (IMK) — SukaBaca*):
-
-- **Problem Statement**: Peneliti dan mahasiswa sering kali berhadapan dengan puluhan hingga ratusan dokumen jurnal ilmiah. Membaca naskah panjang dan mengekstrak metodologi, temuan kunci, serta referensi membutuhkan beban kognitif (*cognitive load*) yang tinggi dan waktu yang panjang.
-- **Tujuan SukaBaca**:
-  1. Menghadirkan repositori jurnal digital terpusat yang aman, terstandarisasi, dan mudah diakses lintas perangkat.
-  2. Mengurangi beban kognitif pengguna melalui sistem pencarian multi-kriteria (*Smart Discovery*) dan penyusunan intisari ilmiah otomatis berbasis AI.
-  3. Membangun ruang telaah sejawat (*peer review & discussion*) untuk meningkatkan validitas dan kualitas riset antar akademisi.
-  4. Menerapkan prinsip-prinsip desain antarmuka modern yang mematuhi hukum usabilitas (*Laws of UX*) dan 10 Heuristik Usabilitas Nielsen.
+The UI follows a **Sharp‑Edged Architectural Design System** (0 px border‑radius, strong 1 px outlines) and implements core UX laws (Fitts, Hick, Jakob, etc.) for a clean, efficient experience.
 
 ---
 
-## 2. Fitur Utama Platform
+## ✨ Key Features
+| Feature | Description |
+|---|---|
+| **Smart Search & Filter** | Multi‑criteria search with granular filters, ranking by relevance, views, and download count. |
+| **AI Literature Summarizer** | Automatic extraction of methodology, key findings, and conclusions using NVIDIA/Spring AI models. |
+| **Exportable Summaries** | Download AI‑generated executive PDFs ready for citation. |
+| **Peer Reviews & Discussions** | Star ratings, comment threads, and collaborative validation of research. |
+| **Drag‑and‑Drop Workspace** | Upload PDFs or DOCX files; text is extracted automatically for indexing. |
+| **Tiered Quotas** | Free and Pro plans with daily AI‑summarization limits. |
 
-### 🔍 Smart Filter & Publication Discovery
-- **Multi-Criteria Search**: Pencarian cerdas berdasarkan kata kunci judul, topik penelitian, dan nama penulis.
-- **Granular Filtering**: Filter rentang tahun publikasi (1 tahun, 5 tahun, 10 tahun terakhir, atau rentang kustom), ketersediaan abstrak/berkas penuh (*full-text*), serta bidang keilmuan (*Engineering, Computer Science, Medicine, Mathematics, dsb.*).
-- **Ranking Metrics**: Pengurutan hasil berdasarkan relevansi (*views*), tanggal publikasi terbaru, rating pembaca, jumlah unduhan, dan abjad judul.
-
-### 🤖 AI Literature Summarizer & Export
-- **Semantic Extraction**: Ekstraksi otomatis struktur metodologi, temuan utama, dan kesimpulan jurnal menggunakan model inferensi bahasa alami (*NVIDIA / Spring AI*).
-- **Executive PDF Export**: Unduh ringkasan hasil sintesis AI dalam format dokumen PDF resmi berstandar publikasi akademik.
-
-### 💬 Peer Reviews & Discussions
-- **Star Rating Evaluation**: Penilaian kualitas metodologi riset menggunakan skala bintang 1–5.
-- **Constructive Discussions**: Kolom diskusi terbuka bagi rekan peneliti untuk memberikan catatan validitas, pertanyaan, atau evaluasi akademik.
-
-### 📂 Scholar Workspace & Quota Tier
-- **Drag-and-Drop Uploader**: Dukungan pengunggahan naskah jurnal dalam format PDF dan Microsoft Word (DOCX) dengan ekstraksi teks otomatis.
-- **Personal Library**: Pengelolaan riwayat baca (*Reading History*) dan penanda buku (*Saved Bookmarks*).
-- **Tier Quota Management**: Pengaturan kuota harian ekstraksi AI (Free Access vs. Ultra Academic Pro).
 
 ---
 
-## 3. Prinsip Desain UI/UX (Laws of UX & Heuristik Nielsen)
-
-Aplikasi SukaBaca dibangun dengan arsitektur visual **Sharp-Edged Architectural Design System** (`border-radius: 0px`, batas garis 1px tegas, dan elevasi bayangan offset geometris) yang mengimplementasikan prinsip-prinsip usabilitas:
-
-| Prinsip UX / Heuristik | Penerapan dalam SukaBaca | Dampak pada Pengguna |
-| :--- | :--- | :--- |
-| **Fitts's Law** | Target tombol aksi primer, bilah pencarian, dan tag topik memiliki padding proporsional dan `cursor-pointer` yang jelas. | Mempercepat waktu eksekusi klik dan mengurangi kesalahan target pada desktop maupun mobile. |
-| **Hick's Law** | Tata letak hero terpusat dengan hirarki bersih; opsi filter dikelompokkan secara teratur di sidebar. | Mengurangi waktu pengambilan keputusan dan meminimalkan distraksi visual saat menelusuri literatur. |
-| **Jakob's Law** | Alur autentikasi familiar (Username & Kata Sandi), penekanan tombol `Enter` untuk mencari, dan tombol `Back` universal. | Pengguna langsung memahami cara kerja sistem tanpa perlu proses pembelajaran ulang. |
-| **Doherty Threshold** | Respon micro-interactions cepat (120ms), animasi pengetikan topik real-time, dan *skeleton loading* saat memuat data. | Menghilangkan friksi menunggu dan memberikan umpan balik status sistem secara seketika (*instant feedback*). |
-| **Miller's Law & Law of Proximity** | Informasi kartu publikasi dikelompokkan dalam blok metadata logis (Kategori, Tahun, Sitasi, Abstrak). | Pengguna dapat membaca cepat (*scanability*) puluhan artikel jurnal dengan nyaman. |
-| **Aesthetic-Usability Effect** | Desain editorial presisi dengan palet akademik (`#FFFFFF`, `#F8FAFC`, `#0593C6`, `#D83995`) dan font *Plus Jakarta Sans* & *JetBrains Mono*. | Meningkatkan rasa percaya (*trustworthiness*) dan kenyamanan civitas akademika saat membaca. |
-
----
-
-## 4. Arsitektur & Teknologi
-
+## 🏗️ Architecture & Technology Stack
 ```
 SukaBaca-main/
-├── backend/                  # Java 21 Spring Boot REST API
-│   ├── src/main/java/com/sukabaca/
-│   │   ├── config/           # CORS, Security, Environment Config
-│   │   ├── controller/       # Auth, Journal, Review, Subscription Endpoints
-│   │   ├── model/            # JPA Entities (Journal, User, Review, Subscription)
-│   │   ├── repository/       # Spring Data JPA Repositories
-│   │   └── service/          # AI Summarization, PDFBox Extraction, PDF Export
-│   └── pom.xml               # Maven Dependencies & Plugins
-├── frontend/                 # React 18 + Vite Single Page Application
-│   ├── src/
-│   │   ├── components/       # Sharp UI Primitives, Header, Drawer, JournalCard
-│   │   ├── config/           # Centralized API Endpoints & Academic Constants
-│   │   ├── context/          # AuthContext & SubscriptionContext Providers
-│   │   ├── pages/            # Home, Search, ArticleDetail, Reader, Workspace, Auth
-│   │   └── services/         # Modular HTTP API Clients (Auth, Journal, Review)
-│   ├── tailwind.config.js    # Strict 0px Border-Radius & Academic Theme Palette
-│   └── vite.config.js        # Vite Dev Server with Reverse Proxy to Port 8080
-└── Laporan_IMK_Tubes_SukaBaca.pdf # Laporan Perancangan & Dokumentasi Desain IMK
+├─ backend/                 # Spring Boot 3.3.4 (Java 21) REST API
+│  ├─ src/main/java/com/sukabaca/   # Controllers, Services, Entities
+│  └─ pom.xml                     # Maven dependencies & plugins
+├─ frontend/                # React 18 + Vite 6 SPA
+│  ├─ src/
+│  │  ├─ components/        # UI primitives, Header, Drawer, Book visualisation
+│  │  ├─ pages/             # Home, Search, ArticleDetail, Reader, Workspace, Auth
+│  │  └─ services/          # API clients (Auth, Journal, Review)
+│  ├─ tailwind.config.js   # 0 px radius, academic colour palette
+│  └─ vite.config.js       # Development server with proxy to backend
+└─ docs/                    # Design report, UI guidelines
 ```
-
-### Tech Stack Details
-- **Frontend**: React 18, Vite 6, Tailwind CSS 3, Lucide React Icons.
-- **Backend**: Spring Boot 3.3.4, Java 21 LTS, Spring Data JPA, Apache PDFBox 3.0.3, Apache POI 5.3.0.
-- **Database**: MySQL 8.0 / MariaDB.
-- **Security & Tokens**: JWT Bearer Token, BCrypt Password Hashing.
+- **Frontend**: React 18, Tailwind CSS 3, Motion (Framer‑Motion successor) for animations.
+- **Backend**: Spring Boot 3, Java 21, Spring Data JPA, MySQL 8, JWT authentication.
+- **AI**: NVIDIA / Spring AI integration for summarization.
+- **Database**: MySQL (or MariaDB) with JPA‑managed entities.
 
 ---
 
-## 5. Panduan Instalasi & Menjalankan Aplikasi Secara Lokal
+## 🛠️ Installation & Local Development
+### Prerequisites
+1. **Node.js** ≥ 18 (recommended 20 LTS) with `npm`.
+2. **Java Development Kit** 21 (e.g., AdoptOpenJDK Temurin).
+3. **Apache Maven** ≥ 3.8.
+4. **MySQL** server (default port 3306).
 
-### Prasyarat Sistem
-Pastikan perangkat Anda telah terpasang:
-1. **Node.js** (`>= 18.x`, disarankan `v20.x` LTS melalui `nvm`)
-2. **Java Development Kit (JDK 21 LTS)** (contoh: Eclipse Adoptium Temurin 21)
-3. **Apache Maven** (`>= 3.8.x`)
-4. **MySQL Server** (port default `3306`)
-
----
-
-### Langkah 1: Konfigurasi Basis Data MySQL
-1. Buka MySQL Server / phpMyAdmin Anda.
-2. Buat database baru bernama `sukabaca_db`:
+### Step‑by‑Step
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your‑org/sukabaca-main.git
+   cd sukabaca-main
+   ```
+2. **Configure the database**
    ```sql
    CREATE DATABASE IF NOT EXISTS sukabaca_db;
    ```
-3. Sesuaikan konfigurasi kredensial pada [backend/src/main/resources/application.properties](file:///backend/src/main/resources/application.properties):
-   ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/sukabaca_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-   spring.datasource.username=root
-   spring.datasource.password=
-   ```
-
----
-
-### Langkah 2: Menjalankan Backend (Spring Boot)
-1. Buka terminal atau PowerShell di direktori `backend`:
+   Update `backend/src/main/resources/application.properties` with your MySQL credentials.
+3. **Run the backend**
    ```powershell
    cd backend
-   ```
-2. Jalankan server Spring Boot:
-   ```powershell
    mvn clean spring-boot:run
    ```
-3. Backend REST API akan aktif di `http://localhost:8080`.
-
----
-
-### Langkah 3: Menjalankan Frontend (React + Vite)
-1. Buka terminal baru di direktori `frontend`:
+   The API will be available at `http://localhost:8080`.
+4. **Run the frontend**
    ```powershell
-   cd frontend
-   ```
-2. Pasang paket dependensi:
-   ```powershell
+   cd ../frontend
    npm install
-   ```
-3. Jalankan server pengembangan Vite:
-   ```powershell
    npm run dev
    ```
-4. Buka peramban Anda di **[http://localhost:5173/](http://localhost:5173/)**.
+   Open your browser at **[http://localhost:5173](http://localhost:5173)**.
+5. **Optional – Enable AI services**
+   Set the environment variables required by Spring AI (e.g., `SPRING_AI_OPENAI_API_KEY`).
 
 ---
 
-## 6. Lisensi & Tim Pengembang
-Dikembangkan sebagai bagian dari pemenuhan Tugas Besar Interaksi Manusia & Komputer (IMK) — SukaBaca Project 2026/2027.
-Hak cipta dilindungi undang-undang.
+## 🚀 Running the Project
+- **Development**: Use the steps above. Hot‑module reloading is enabled via Vite.
+- **Production build**:
+  ```bash
+  cd frontend
+  npm run build   # Generates static assets in dist/
+  ```
+  Serve the `dist/` folder with any static web server (NGINX, Netlify, etc.) and proxy API calls to the Spring Boot service.
+
+---
+
+## 🤝 Contribution Guidelines
+1. **Fork** the repository and create a feature branch.
+2. Follow the existing code style (Prettier for JS/TS, Checkstyle for Java).
+3. Write unit tests for new logic (React Testing Library, JUnit).
+4. Open a Pull Request with a clear description and reference to an issue.
+5. Ensure the CI pipeline passes before merging.
+
+**Developed by** the IMK (Interaction Design) class project team, 2026‑2027.
+
+---
+
+*For any questions or issues, please open an issue on GitHub or contact the maintainers.*

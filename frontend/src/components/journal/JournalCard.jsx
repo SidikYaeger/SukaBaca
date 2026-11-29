@@ -1,95 +1,97 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Eye, Download, Bookmark, Star } from 'lucide-react';
-import { Badge } from '../common/UIPrimitives';
+import { Link } from 'react-router-dom';
+import { Eye, Download, Bookmark, Star, BookOpen, ArrowUpRight } from 'lucide-react';
+import { Badge, Card } from '../common/UIPrimitives';
 
 export default function JournalCard({ journal, onToggleBookmark, onDownload }) {
-  const navigate = useNavigate();
-
-  const handleOpenDetail = () => {
-    navigate(`/article/${journal.id}`);
-  };
+  const detailUrl = `/article/${journal.id}`;
+  const readerUrl = `/view/${journal.id}`;
 
   return (
-    <article className="dokmeh-card p-5 sm:p-6 border border-[#CBD5E1] hover:border-[#0F172A] hover:shadow-hard group relative bg-[#FFFFFF]">
+    <Card
+      variant="interactive"
+      className="p-5 sm:p-6 group relative flex flex-col gap-3.5"
+    >
       {/* Top Metadata Row */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Sharp Badge Category */}
-          <Badge variant="primary">
-            {journal.category || 'Academic'}
-          </Badge>
-
-          <Badge variant="accent">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <Badge variant="brand">{journal.category || 'Umum'}</Badge>
+          <Badge variant="neutral" className="font-mono">
             {journal.formatFile || 'PDF'}
           </Badge>
-
-          <span className="font-mono text-xs text-[#64748B] tabular-nums">
+          <span className="font-sans text-xs text-academic-muted">
             {journal.year || '2026'}
           </span>
         </div>
 
-        {/* Action icons */}
-        <div className="flex items-center gap-1.5 self-end sm:self-auto">
+        {/* Quick Actions */}
+        <div className="flex items-center gap-1.5 shrink-0">
           {onToggleBookmark && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleBookmark(journal.id);
-              }}
-              className={`p-1.5 border transition-all ${
+              onClick={() => onToggleBookmark(journal.id)}
+              aria-label={journal.isSaved ? 'Hapus dari tersimpan' : 'Simpan jurnal'}
+              aria-pressed={Boolean(journal.isSaved)}
+              title={journal.isSaved ? 'Hapus dari tersimpan' : 'Simpan jurnal'}
+              className={`p-2 rounded-lg border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35 ${
                 journal.isSaved
-                  ? 'bg-[#D83995]/10 border-[#D83995] text-[#D83995] shadow-hard-sm'
-                  : 'bg-[#FFFFFF] border-[#CBD5E1] text-[#94A3B8] hover:text-[#0F172A] hover:border-[#0F172A]'
+                  ? 'bg-academic-accentSoft border-academic-accentTintBorder text-academic-accentText'
+                  : 'bg-academic-elevated border-academic-border text-academic-muted hover:text-academic-heading hover:border-academic-borderStrong hover:bg-academic-canvas'
               }`}
-              title={journal.isSaved ? 'Hapus Simpan' : 'Simpan Jurnal'}
             >
-              <Bookmark size={14} fill={journal.isSaved ? 'currentColor' : 'none'} />
+              <Bookmark
+                size={15}
+                fill={journal.isSaved ? 'currentColor' : 'none'}
+                aria-hidden="true"
+              />
             </button>
           )}
 
           {journal.fileName && onDownload && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDownload(journal.id, journal.fileName);
-              }}
-              className="p-1.5 border border-[#CBD5E1] bg-[#FFFFFF] text-[#64748B] hover:text-[#0593C6] hover:border-[#0593C6] transition-colors"
-              title="Unduh Berkas Jurnal"
+              onClick={() => onDownload(journal.id, journal.fileName)}
+              aria-label="Unduh berkas jurnal"
+              title="Unduh berkas jurnal"
+              className="p-2 rounded-lg border border-academic-border bg-academic-elevated text-academic-muted hover:text-academic-primary hover:border-academic-primaryTintBorder hover:bg-academic-primarySoft/40 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
             >
-              <Download size={14} />
+              <Download size={15} aria-hidden="true" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Title */}
-      <h3
-        onClick={handleOpenDetail}
-        className="text-base sm:text-lg font-bold text-[#0F172A] group-hover:text-[#0593C6] transition-colors leading-snug mb-2 cursor-pointer"
-      >
-        {journal.title}
-      </h3>
+      {/* Title & Author Byline */}
+      <div className="space-y-1.5">
+        <h3 className="text-base sm:text-lg font-bold text-academic-heading leading-snug text-pretty">
+          <Link
+            to={detailUrl}
+            className="hover:text-academic-primary transition-colors duration-150 focus-visible:outline-none focus-visible:underline"
+          >
+            {journal.title}
+          </Link>
+        </h3>
 
-      {/* Abstract / Snippet */}
-      <p className="text-xs sm:text-sm text-[#334155] leading-relaxed mb-4 line-clamp-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-academic-muted">
+          <span className="font-semibold text-academic-body">
+            {journal.author || 'Anonim'}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Repositori SukaBaca</span>
+        </div>
+      </div>
+
+      {/* Abstract Preview */}
+      <p className="text-xs sm:text-sm text-academic-bodyMuted leading-relaxed line-clamp-3 max-w-[68ch]">
         {journal.abstract || journal.snippet || journal.content}
       </p>
 
-      {/* Footer Details */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-[#E2E8F0] text-xs">
-        <div className="flex items-center gap-2 text-[#334155] font-medium">
-          <span className="text-[#0F172A] font-semibold">{journal.author || 'Anonim'}</span>
-          <span className="text-[#CBD5E1]">•</span>
-          <span className="text-[#64748B] text-[11px] uppercase tracking-wider">SukaBaca Repository</span>
-        </div>
-
-        <div className="flex items-center gap-4 text-[#64748B]">
+      {/* Bottom Metrics & Navigation Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-academic-border text-xs">
+        <div className="flex flex-wrap items-center gap-4 text-academic-muted">
           <span
-            className={`font-mono text-xs flex items-center gap-1 tabular-nums ${
-              journal.reviewCount > 0 ? 'text-amber-600 font-semibold' : 'text-[#94A3B8]'
+            className={`font-sans text-xs flex items-center gap-1 ${
+              journal.reviewCount > 0 ? 'text-amber-600 font-semibold' : 'text-academic-dim'
             }`}
             title={
               journal.reviewCount > 0
@@ -99,33 +101,45 @@ export default function JournalCard({ journal, onToggleBookmark, onDownload }) {
           >
             <Star
               size={13}
-              className={journal.reviewCount > 0 ? 'text-amber-500' : 'text-[#94A3B8]'}
+              className={journal.reviewCount > 0 ? 'text-amber-500' : 'text-academic-dim'}
               fill={journal.reviewCount > 0 ? 'currentColor' : 'none'}
+              aria-hidden="true"
             />
             {journal.reviewCount > 0
               ? `${Number(journal.rating).toFixed(1)} (${journal.reviewCount})`
               : '0.0'}
           </span>
 
-          <span className="font-mono text-xs flex items-center gap-1 text-[#0F172A] tabular-nums">
-            <Eye size={13} className="text-[#64748B]" />
-            {journal.views} views
+          <span className="font-sans text-xs flex items-center gap-1.5 text-academic-bodyMuted">
+            <Eye size={13} className="text-academic-dim" aria-hidden="true" />
+            {journal.views ?? 0}
           </span>
 
-          <span className="font-mono text-xs flex items-center gap-1 text-[#0F172A] tabular-nums">
-            <Download size={13} className="text-[#64748B]" />
-            {journal.download} downloads
+          <span className="font-sans text-xs flex items-center gap-1.5 text-academic-bodyMuted">
+            <Download size={13} className="text-academic-dim" aria-hidden="true" />
+            {journal.download ?? 0}
           </span>
+        </div>
 
-          <button
-            type="button"
-            onClick={handleOpenDetail}
-            className="text-[#0593C6] hover:underline font-bold text-xs"
+        <div className="flex items-center gap-3">
+          {journal.fileName && (
+            <Link
+              to={readerUrl}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-academic-bodyMuted hover:text-academic-heading transition-colors duration-150 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
+            >
+              <BookOpen size={13} aria-hidden="true" />
+              <span>Reader</span>
+            </Link>
+          )}
+          <Link
+            to={detailUrl}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-academic-primary hover:text-academic-primaryHover transition-colors duration-150 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-primary/35"
           >
-            Baca Jurnal →
-          </button>
+            <span>Baca Detail</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }

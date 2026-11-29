@@ -1,35 +1,49 @@
 /**
- * Single source of truth for Design System Tokens
- * Conforms with the high-trust academic design language in new/
+ * Single source of truth for SukaBaca Design System Tokens
+ * Aesthetic: Modern Editorial Research Workspace
  */
 
 export const THEME_TOKENS = {
   colors: {
-    canvas: '#FCFFFF',
-    surface: '#F4F8FA',
-    card: '#FCFFFF',
-    input: '#FCFFFF',
+    canvas: '#F8FAFC',
+    elevated: '#FFFFFF',
+    subtle: '#F1F5F9',
     border: '#E2E8F0',
-    borderInput: '#CBD5E1',
+    borderStrong: '#CBD5E1',
     primary: '#0593C6',
     primaryHover: '#0479A4',
-    primaryLight: 'rgba(5, 147, 198, 0.08)',
+    primaryActive: '#03658A',
+    primarySoft: '#E0F2FE',
+    primaryTintBorder: '#BAE6FD',
     primaryBorder: 'rgba(5, 147, 198, 0.25)',
     accent: '#D83995',
-    accentLight: 'rgba(216, 57, 149, 0.08)',
+    accentHover: '#C02E82',
+    accentActive: '#A82571',
+    accentSoft: '#FCE7F3',
+    accentText: '#BE185D',
+    accentTintBorder: '#FBCFE8',
     accentBorder: 'rgba(216, 57, 149, 0.25)',
-    heading: '#0F172A',
-    body: '#334155',
-    muted: '#64748B',
-    dim: '#94A3B8',
+    inkHeading: '#0F172A',
+    inkHeadingMuted: '#1E293B',
+    inkBody: '#334155',
+    inkBodyMuted: '#475569',
+    inkMuted: '#64748B',
+    inkPlaceholder: '#94A3B8',
+  },
+  radii: {
+    md: '6px',
+    lg: '8px',
+    xl: '12px',
+    '2xl': '16px',
   },
   fonts: {
-    sans: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    mono: '"JetBrains Mono", "Space Mono", ui-monospace, monospace',
+    sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+    mono: ['"JetBrains Mono"', '"Space Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
   },
   shadows: {
-    subtle: '0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02)',
-    card: '0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
-    dropdown: '0 4px 16px -2px rgba(15, 23, 42, 0.08)',
-  }
+    xs: '0 1px 2px rgba(15, 23, 42, 0.05)',
+    card: '0 4px 12px rgba(15, 23, 42, 0.06)',
+    elevated: '0 8px 24px -4px rgba(15, 23, 42, 0.08)',
+    modal: '0 12px 32px rgba(15, 23, 42, 0.12)',
+  },
 };

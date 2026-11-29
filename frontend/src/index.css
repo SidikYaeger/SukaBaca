@@ -1,415 +1,192 @@
-/* Hallmark · critique: P5 H5 E5 S5 R5 V4 · Slop test: Pass (58/58) */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Strict Academic Design Palette with Absolute Sharpness */
-  --bg-canvas: #FFFFFF;
-  --bg-surface: #F8FAFC;
-  --bg-card: #FFFFFF;
-  --bg-input: #FFFFFF;
-  
+  /* Modern Editorial Research Workspace Tokens */
+  --bg-canvas: #F8FAFC;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+
   /* Primary Brand & Interactive */
   --color-primary: #0593C6;
   --color-primary-hover: #0479A4;
-  --color-primary-light: rgba(5, 147, 198, 0.08);
-  --color-primary-border: rgba(5, 147, 198, 0.35);
-  
-  /* Secondary Editorial Accent */
-  --color-accent: #D83995;
-  --color-accent-light: rgba(216, 57, 149, 0.08);
-  --color-accent-border: rgba(216, 57, 149, 0.35);
+  --color-primary-active: #03658A;
+  --color-primary-soft: #E0F2FE;
+  --color-primary-tint-border: #BAE6FD;
+  --color-primary-border: rgba(5, 147, 198, 0.25);
 
-  /* Typography */
+  /* Editorial / Pro Accent */
+  --color-accent: #D83995;
+  --color-accent-hover: #C02E82;
+  --color-accent-active: #A82571;
+  --color-accent-soft: #FCE7F3;
+  --color-accent-text: #BE185D;
+  --color-accent-tint-border: #FBCFE8;
+  --color-accent-border: rgba(216, 57, 149, 0.25);
+
+  /* Ink Hierarchy */
   --text-heading: #0F172A;
+  --text-heading-muted: #1E293B;
   --text-body: #334155;
+  --text-body-muted: #475569;
   --text-muted: #64748B;
   --text-dim: #94A3B8;
-  
-  /* Borders */
-  --border-hairline: #E2E8F0;
-  --border-input: #CBD5E1;
-  --border-dark: #0F172A;
-  --border-focus: #0593C6;
 
-  /* Fonts */
+  /* Hairline Borders */
+  --border-hairline: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Radius Scale */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  /* Typography */
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Space Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Snappy Interactive & Smooth Entrance Transitions */
-  --transition-fast: 120ms cubic-bezier(0, 0, 0.2, 1);
-  --transition-smooth: 150ms cubic-bezier(0, 0, 0.2, 1);
+  /* Layered Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  /* Motion Curves */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-app-open: 480ms;
-  --duration-route: 340ms;
-  --duration-overlay-enter: 260ms;
-  --duration-overlay-exit: 200ms;
+  --duration-fast: 140ms;
+  --duration-route: 280ms;
+  --duration-overlay-enter: 240ms;
+  --duration-overlay-exit: 180ms;
 }
 
-/* Enforce Strict Zero Border-Radius Across the Board */
-*, *::before, *::after {
-  box-sizing: border-box;
-  border-radius: 0px !important;
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: rgba(5, 147, 198, 0.15);
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button, a, select, input, textarea {
+    touch-action: manipulation;
+  }
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  font-family: var(--font-sans);
-  background-color: var(--bg-canvas);
-  color: var(--text-body);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  min-height: 100vh;
-}
-
-/* Sharp Keyboard Focus Accessibility Rings */
-*:focus-visible {
-  outline: 2px solid var(--color-primary) !important;
-  outline-offset: 2px !important;
-}
-
-/* Sharp Custom Scrollbars */
+/* Refined Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F8FAFC;
-  border-left: 1px solid #E2E8F0;
+  background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: var(--border-strong);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: var(--text-dim);
 }
 
-/* Tabular Numbers Utility */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Header with Crisp Hairline Separation */
-.dokmeh-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: #FFFFFF;
-  border-bottom: 1px solid var(--border-hairline);
-  transition: var(--transition-fast);
-}
-
-.dokmeh-brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  transition: var(--transition-fast);
-}
-
-.dokmeh-brand-logo:hover {
-  opacity: 0.9;
-}
-
-.dokmeh-brand-text {
-  font-family: var(--font-sans);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  font-size: 20px;
-  color: #0F172A;
-}
-
-/* Sharp-Edged Buttons with Hard Offset Shadows */
-.dokmeh-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background-color: var(--color-primary);
-  color: #FFFFFF;
-  font-weight: 600;
-  font-size: 13px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-primary);
-  box-shadow: 2px 2px 0px #0F172A;
-  transition: var(--transition-fast);
-  cursor: pointer;
-  user-select: none;
-}
-
-.dokmeh-btn-primary:hover {
-  background-color: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0px #0F172A;
-}
-
-.dokmeh-btn-primary:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #0F172A;
-}
-
-.dokmeh-btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-.dokmeh-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background-color: #FFFFFF;
-  color: var(--text-heading);
-  font-weight: 600;
-  font-size: 13px;
-  padding: 8px 16px;
-  border: 1px solid var(--border-dark);
-  box-shadow: 2px 2px 0px var(--border-dark);
-  transition: var(--transition-fast);
-  cursor: pointer;
-  user-select: none;
-}
-
-.dokmeh-btn-secondary:hover {
-  background-color: var(--bg-surface);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0px var(--color-primary);
-}
-
-.dokmeh-btn-secondary:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px var(--border-dark);
-}
-
-.dokmeh-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background-color: transparent;
-  color: var(--text-body);
-  font-weight: 600;
-  font-size: 13px;
-  padding: 8px 14px;
-  border: 1px solid transparent;
-  transition: var(--transition-fast);
-  cursor: pointer;
-}
-
-.dokmeh-btn-ghost:hover {
-  background-color: var(--bg-surface);
-  color: var(--text-heading);
-  border-color: var(--border-hairline);
-}
-
-/* Sharp Card & Containers */
-.dokmeh-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  box-shadow: 2px 2px 0px rgba(15, 23, 42, 0.04);
-  opacity: 1;
-  translate: none;
-  transition:
-    opacity 320ms var(--ease-out-quint),
-    translate 320ms var(--ease-out-quint),
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-
-.dokmeh-card:hover {
-  border-color: var(--border-input);
-  box-shadow: 2px 2px 0px rgba(15, 23, 42, 0.08);
-}
-
-/* Sharp Inputs & Selects */
-.dokmeh-input {
-  width: 100%;
-  padding: 8px 12px;
-  font-size: 13px;
-  background-color: var(--bg-input);
-  color: var(--text-heading);
-  border: 1px solid var(--border-input);
-  transition: var(--transition-fast);
-  outline: none;
-}
-
-.dokmeh-input:focus {
-  border-color: var(--color-primary);
-  box-shadow: 2px 2px 0px var(--color-primary);
-}
-
-.dokmeh-select {
-  padding: 7px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  background-color: #FFFFFF;
-  color: var(--text-heading);
-  border: 1px solid var(--border-input);
-  outline: none;
-  cursor: pointer;
-  transition: var(--transition-fast);
-}
-
-.dokmeh-select:focus {
-  border-color: var(--color-primary);
-  box-shadow: 2px 2px 0px var(--color-primary);
-}
-
-/* Sharp Search Container */
-.dokmeh-search-container {
-  display: flex;
-  align-items: center;
-  background-color: #FFFFFF;
-  border: 1.5px solid var(--border-dark);
-  box-shadow: 3px 3px 0px var(--border-dark);
-  padding: 4px 6px 4px 14px;
-  transition: var(--transition-fast);
-}
-
-.dokmeh-search-container:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 3px 3px 0px var(--color-primary);
-}
-
-.dokmeh-search-input {
-  flex: 1;
-  border: none !important;
-  background: transparent !important;
-  padding: 8px 6px;
-  outline: none !important;
-  box-shadow: none !important;
-  font-size: 14px;
-  color: var(--text-heading);
-}
-
-.dokmeh-search-input:focus,
-.dokmeh-search-input:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-  border: none !important;
-}
-
-.dokmeh-search-input::placeholder {
-  color: var(--text-muted);
-}
-
-/* Sharp Geometric Badges */
-.dokmeh-badge-active {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-accent);
-  background-color: var(--color-accent-light);
-  border: 1px solid var(--color-accent-border);
-  padding: 2px 6px;
-}
-
-.dokmeh-badge-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-primary);
-  background-color: var(--color-primary-light);
-  border: 1px solid var(--color-primary-border);
-  padding: 2px 6px;
-}
-
-/* Radio & Checkbox Labels */
-.dokmeh-radio-label, .dokmeh-checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--text-body);
-  user-select: none;
-  transition: var(--transition-fast);
-}
-
-.dokmeh-radio-label:hover, .dokmeh-checkbox-label:hover {
-  color: var(--text-heading);
-}
-
-.dokmeh-checkbox-label input[type="checkbox"] {
-  accent-color: var(--color-primary);
-  width: 15px;
-  height: 15px;
-  cursor: pointer;
-  border: 1px solid var(--border-dark);
-}
-
-.dokmeh-radio-label input[type="radio"] {
-  accent-color: var(--color-primary);
-  width: 15px;
-  height: 15px;
-  cursor: pointer;
-}
-
-/* Skeleton Loading Rectangular Shimmer */
+/* Shimmer Skeleton Loader */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
-.skeleton-sharp {
-  background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--border-hairline) 50%, var(--bg-subtle) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
-  border: 1px solid #E2E8F0;
 }
 
-/* App Initial Open, Route Transitions & Staggered Section Reveals */
+.skeleton-sharp {
+  background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--border-hairline) 50%, var(--bg-subtle) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-lg);
+}
+
+/* App Boot, Route Transitions & Staggered Reveals */
 .app-boot-shell {
   opacity: 1;
-  transition-property: opacity;
-  transition-duration: var(--duration-app-open);
-  transition-timing-function: var(--ease-out-quint);
+  transition: opacity 360ms var(--ease-out-quint);
 }
 
 .route-fade-stage {
   opacity: 1;
   translate: none;
-  transition-property: opacity, translate;
-  transition-duration: var(--duration-route);
-  transition-timing-function: var(--ease-out-quint);
+  transition:
+    opacity var(--duration-route) var(--ease-out-quint),
+    translate var(--duration-route) var(--ease-out-quint);
 }
 
 .reveal-item {
   opacity: 1;
   translate: none;
-  transition-property: opacity, translate;
-  transition-duration: 440ms;
-  transition-timing-function: var(--ease-out-quint);
+  transition:
+    opacity 380ms var(--ease-out-quint),
+    translate 380ms var(--ease-out-quint);
 }
 
 .reveal-delay-1 { transition-delay: 40ms; }
-.reveal-delay-2 { transition-delay: 100ms; }
-.reveal-delay-3 { transition-delay: 160ms; }
-.reveal-delay-4 { transition-delay: 220ms; }
+.reveal-delay-2 { transition-delay: 90ms; }
+.reveal-delay-3 { transition-delay: 140ms; }
+.reveal-delay-4 { transition-delay: 190ms; }
+
+@keyframes cardRevealIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-reveal {
+  animation: cardRevealIn 320ms var(--ease-out-quint) both;
+}
+.card-reveal-1 { animation-delay: 20ms; }
+.card-reveal-2 { animation-delay: 50ms; }
+.card-reveal-3 { animation-delay: 80ms; }
+.card-reveal-4 { animation-delay: 110ms; }
+.card-reveal-5 { animation-delay: 140ms; }
+.card-reveal-6 { animation-delay: 170ms; }
+.card-reveal-7 { animation-delay: 200ms; }
+.card-reveal-8 { animation-delay: 230ms; }
+.card-reveal-9 { animation-delay: 260ms; }
+.card-reveal-10 { animation-delay: 290ms; }
 
 @starting-style {
   .app-boot-shell,
   .route-fade-stage,
-  .reveal-item,
-  .dokmeh-card {
+  .reveal-item {
     opacity: 0;
   }
 }
@@ -417,64 +194,56 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   @starting-style {
     .route-fade-stage {
-      translate: 0 8px;
+      translate: 0 6px;
     }
     .reveal-item {
-      translate: 0 12px;
-    }
-    .dokmeh-card {
-      translate: 0 8px;
+      translate: 0 10px;
     }
   }
 }
 
 /* Sidebar Drawer Entry & Exit Choreography */
-.dokmeh-drawer-backdrop {
+.drawer-backdrop {
   opacity: 1;
-  transition-property: opacity;
-  transition-duration: var(--duration-overlay-enter);
-  transition-timing-function: var(--ease-out-quint);
+  transition: opacity var(--duration-overlay-enter) var(--ease-out-quint);
 }
-
-.dokmeh-drawer-backdrop[data-closing] {
+.drawer-backdrop[data-closing] {
   opacity: 0;
   transition-duration: var(--duration-overlay-exit);
 }
 
-.dokmeh-drawer-panel {
+.drawer-panel {
   opacity: 1;
   translate: none;
-  transition-property: opacity, translate;
-  transition-duration: var(--duration-overlay-enter);
-  transition-timing-function: var(--ease-out-quint);
+  transition:
+    opacity var(--duration-overlay-enter) var(--ease-out-quint),
+    translate var(--duration-overlay-enter) var(--ease-out-quint);
 }
-
-.dokmeh-drawer-panel[data-closing] {
+.drawer-panel[data-closing] {
   opacity: 0;
   transition-duration: var(--duration-overlay-exit);
 }
 
 @starting-style {
-  .dokmeh-drawer-backdrop,
-  .dokmeh-drawer-panel {
+  .drawer-backdrop,
+  .drawer-panel {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dokmeh-drawer-panel[data-closing] {
+  .drawer-panel[data-closing] {
     translate: -100% 0;
   }
-
   @starting-style {
-    .dokmeh-drawer-panel {
+    .drawer-panel {
       translate: -100% 0;
     }
   }
 }
 
 /* Native Modal Dialog Top-Layer & Scroll Containment */
-dialog.dokmeh-dialog {
+dialog.editorial-dialog {
   padding: 0;
   margin: auto;
   border: none;
@@ -488,22 +257,22 @@ dialog.dokmeh-dialog {
   transition-behavior: allow-discrete;
 }
 
-dialog.dokmeh-dialog:modal {
+dialog.editorial-dialog:modal {
   overscroll-behavior: contain;
 }
 
-:is(dialog.dokmeh-dialog[open]):where(:not([data-closing])) {
+:is(dialog.editorial-dialog[open]):where(:not([data-closing])) {
   opacity: 1;
   transition-duration: var(--duration-overlay-enter);
 }
 
 @starting-style {
-  :is(dialog.dokmeh-dialog[open]):where(:not([data-closing])) {
+  :is(dialog.editorial-dialog[open]):where(:not([data-closing])) {
     opacity: 0;
   }
 }
 
-dialog.dokmeh-dialog::backdrop {
+dialog.editorial-dialog::backdrop {
   background-color: rgba(15, 23, 42, 0);
   backdrop-filter: blur(0px);
   overflow: hidden;
@@ -514,45 +283,65 @@ dialog.dokmeh-dialog::backdrop {
   transition-behavior: allow-discrete;
 }
 
-:is(dialog.dokmeh-dialog[open]):where(:not([data-closing]))::backdrop {
-  background-color: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(2px);
+:is(dialog.editorial-dialog[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
   transition-duration: var(--duration-overlay-enter);
 }
 
 @starting-style {
-  :is(dialog.dokmeh-dialog[open]):where(:not([data-closing]))::backdrop {
+  :is(dialog.editorial-dialog[open]):where(:not([data-closing]))::backdrop {
     background-color: rgba(15, 23, 42, 0);
     backdrop-filter: blur(0px);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  dialog.dokmeh-dialog {
-    transform: translateY(8px) scale(0.98);
+  dialog.editorial-dialog {
+    transform: translateY(10px) scale(0.985);
   }
-
-  :is(dialog.dokmeh-dialog[open]):where(:not([data-closing])) {
+  :is(dialog.editorial-dialog[open]):where(:not([data-closing])) {
     transform: translateY(0) scale(1);
   }
-
   @starting-style {
-    :is(dialog.dokmeh-dialog[open]):where(:not([data-closing])) {
-      transform: translateY(8px) scale(0.98);
+    :is(dialog.editorial-dialog[open]):where(:not([data-closing])) {
+      transform: translateY(10px) scale(0.985);
     }
   }
+}
+
+@keyframes typingBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.85em;
+  background-color: var(--color-primary);
+  margin-left: 1px;
+  vertical-align: -0.06em;
+  animation: typingBlink 1s steps(1, end) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .app-boot-shell,
   .route-fade-stage,
   .reveal-item,
-  .dokmeh-card,
-  .dokmeh-drawer-backdrop,
-  .dokmeh-drawer-panel,
-  dialog.dokmeh-dialog,
-  dialog.dokmeh-dialog::backdrop {
-    transition-duration: 110ms;
-    transition-delay: 0ms;
+  .card-reveal,
+  .drawer-backdrop,
+  .drawer-panel,
+  dialog.editorial-dialog,
+  dialog.editorial-dialog::backdrop {
+    animation-duration: 1ms !important;
+    transition-duration: 110ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .typing-cursor {
+    display: none;
   }
 }
+
+

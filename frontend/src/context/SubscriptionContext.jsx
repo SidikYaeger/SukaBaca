@@ -10,7 +10,7 @@ export function SubscriptionProvider({ children }) {
     plan: 'Free Access',
     rawPlan: 'free',
     status: 'active',
-    dailyQuota: 10,
+    dailyQuota: 5,
     usedToday: 0,
     periodEnd: null,
     subscriptionId: null
