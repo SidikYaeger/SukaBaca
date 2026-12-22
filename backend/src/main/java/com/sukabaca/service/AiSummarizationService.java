@@ -36,9 +36,10 @@ public class AiSummarizationService {
     public static final String BASIC_LABEL = "Basic SukaBaca AI";
     public static final String PRO_LABEL = "Pro SukaBaca AI";
     public static final String BASIC_MODEL_ID = "mistralai/mistral-large-4-1t-a52b";
-    public static final String PRO_MODEL_ID = "nvidia/nemotron-3-ultra-550b-a55b";
+    public static final String PRO_MODEL_ID = "gemini-3.8-flash";
 
     private static final String NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+    private static final String GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
     private static final int MAX_CHUNK_CHARS = 140_000;
     private static final int MIN_RETRY_CHUNK_CHARS = 8_000;
     private static final String SYSTEM_PROMPT = """
@@ -80,6 +81,7 @@ public class AiSummarizationService {
                         || requestedModel.equalsIgnoreCase(PRO_MODEL_ID)
                         || requestedModel.toLowerCase().contains("pro")
                         || requestedModel.toLowerCase().contains("nemotron")
+                        || requestedModel.toLowerCase().contains("gemini")
         );
 
         Subscription sub = subscriptionRepository.findByUserId(user.getId())
@@ -100,9 +102,11 @@ public class AiSummarizationService {
                     "Kuota harian ringkasan AI Anda telah habis. Upgrade ke Pro untuk kuota tanpa batas.");
         }
 
-        return wantsPro
-                ? new ModelSelection(PRO_LABEL, PRO_MODEL_ID, true, sub)
-                : new ModelSelection(BASIC_LABEL, BASIC_MODEL_ID, false, sub);
+        if (sub.isProActive()) {
+            return new ModelSelection(PRO_LABEL, PRO_MODEL_ID, true, sub);
+        }
+
+        return new ModelSelection(BASIC_LABEL, BASIC_MODEL_ID, false, sub);
     }
 
     public SummarizeJob startJob(Journal journal, User user, String requestedModel) {
@@ -203,7 +207,7 @@ public class AiSummarizationService {
                     : "Ini adalah bagian " + partNum + " dari " + totalParts + " dari jurnal \"" + title + "\". "
                       + "Ekstrak HANYA fakta paling krusial pada bagian ini dalam Bahasa Indonesia (maksimal 5 poin, masing-masing 1 kalimat pendek).\n"
                       + "Abaikan pengantar umum, sitasi peneliti lain, dan detail minor. Jika bagian ini hanya berisi daftar pustaka, ucapan terima kasih, atau tidak memuat metode/temuan penting, cukup tulis: \"Tidak ada poin inti.\"\n\n" + text;
-            return callNvidiaApi(prompt, selection, job, "bagian " + partNum + "/" + totalParts);
+            return callAiApi(prompt, selection, job, "bagian " + partNum + "/" + totalParts);
         } catch (ContextLengthExceededException ex) {
             if (text.length() <= MIN_RETRY_CHUNK_CHARS) {
                 throw new ApiException(HttpStatus.BAD_GATEWAY,
@@ -240,7 +244,7 @@ public class AiSummarizationService {
                 + "**Temuan Utama** (maks. 4–5 poin terpenting saja, sertakan angka kunci jika ada)\n"
                 + "**Kesimpulan** (maks. 2 kalimat)\n\n" + combined;
         try {
-            return callNvidiaApi(prompt, selection, job, "sintesis akhir");
+            return callAiApi(prompt, selection, job, "sintesis akhir");
         } catch (ContextLengthExceededException e) {
             return combined;
         }
@@ -256,6 +260,163 @@ public class AiSummarizationService {
                 .replaceAll("[.!?;:\"'”’*\\s]+$", "")
                 .trim();
         return normalized.isEmpty() || normalized.equalsIgnoreCase("Tidak ada poin inti");
+    }
+
+    private String callAiApi(String userPrompt, ModelSelection selection, SummarizeJob job, String stageLabel) {
+        if (selection.isPro()) {
+            return callGeminiApi(userPrompt, selection, job, stageLabel);
+        }
+        return callNvidiaApi(userPrompt, selection, job, stageLabel);
+    }
+
+    private String callGeminiApi(String userPrompt, ModelSelection selection, SummarizeJob job, String stageLabel) {
+        String apiKey = EnvLoader.get("GEMINI_API_KEY");
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "GEMINI_API_KEY belum diatur. Tambahkan GEMINI_API_KEY di file .env lalu restart backend.");
+        }
+
+        try {
+            Map<String, Object> generationConfig = new LinkedHashMap<>();
+            generationConfig.put("temperature", 0.25);
+            generationConfig.put("topP", 0.95);
+            generationConfig.put("maxOutputTokens", 16384);
+
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("systemInstruction", Map.of(
+                    "parts", List.of(Map.of("text", SYSTEM_PROMPT))
+            ));
+            body.put("contents", List.of(Map.of(
+                    "role", "user",
+                    "parts", List.of(Map.of("text", userPrompt))
+            )));
+            body.put("generationConfig", generationConfig);
+
+            String payloadJson = mapper.writeValueAsString(body);
+            ApiException lastTransient = null;
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                try {
+                    return executeGeminiStream(payloadJson, apiKey, selection, job, stageLabel);
+                } catch (ContextLengthExceededException e) {
+                    throw e;
+                } catch (ApiException e) {
+                    boolean retryable = e.getStatus() == HttpStatus.BAD_GATEWAY && attempt == 1
+                            && (e.getMessage().contains("sedang sibuk") || e.getMessage().contains("Gagal menghubungi")
+                                || e.getMessage().contains("Respon AI kosong"));
+                    if (!retryable) {
+                        throw e;
+                    }
+                    lastTransient = e;
+                    job.updateMessage("Menghubungkan ulang ke " + selection.label() + " (" + stageLabel + ")...");
+                    Thread.sleep(1200);
+                } catch (InterruptedException e) {
+                    throw e;
+                } catch (Exception e) {
+                    ApiException wrapped = new ApiException(HttpStatus.BAD_GATEWAY,
+                            "Gagal menghubungi layanan SukaBaca AI (Gemini)");
+                    if (attempt >= 2) {
+                        throw wrapped;
+                    }
+                    lastTransient = wrapped;
+                    job.updateMessage("Menghubungkan ulang ke " + selection.label() + " (" + stageLabel + ")...");
+                    Thread.sleep(1200);
+                }
+            }
+            throw lastTransient != null ? lastTransient
+                    : new ApiException(HttpStatus.BAD_GATEWAY, "Gagal menghubungi layanan SukaBaca AI (Gemini)");
+        } catch (ContextLengthExceededException | ApiException e) {
+            throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "Proses ringkasan AI terhenti");
+        } catch (Exception e) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "Gagal menghubungi layanan SukaBaca AI (Gemini)");
+        }
+    }
+
+    private String executeGeminiStream(String payloadJson,
+                                       String apiKey,
+                                       ModelSelection selection,
+                                       SummarizeJob job,
+                                       String stageLabel) throws Exception {
+        String url = GEMINI_BASE_URL + selection.modelId() + ":streamGenerateContent?alt=sse";
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(240))
+                .header("x-goog-api-key", apiKey)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payloadJson))
+                .build();
+
+        HttpResponse<Stream<String>> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofLines());
+        if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+            String errBody;
+            try (Stream<String> lines = resp.body()) {
+                errBody = lines.collect(Collectors.joining("\n"));
+            }
+            if (resp.statusCode() == 400 || resp.statusCode() == 413 || resp.statusCode() == 422) {
+                String lower = errBody.toLowerCase();
+                if (lower.contains("context") || lower.contains("token") || lower.contains("length") || lower.contains("too long")) {
+                    throw new ContextLengthExceededException("Context length exceeded");
+                }
+                throw new ApiException(HttpStatus.BAD_GATEWAY,
+                        "Permintaan ringkasan AI tidak dapat diproses saat ini");
+            }
+            if (resp.statusCode() == 401 || resp.statusCode() == 403) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY,
+                        "Layanan ringkasan AI (Gemini) sedang tidak tersedia");
+            }
+            throw new ApiException(HttpStatus.BAD_GATEWAY,
+                    "Layanan SukaBaca AI sedang sibuk, silakan coba beberapa saat lagi");
+        }
+
+        StringBuilder contentBuilder = new StringBuilder();
+        int reasoningChunks = 0;
+        try (Stream<String> lines = resp.body()) {
+            for (String rawLine : (Iterable<String>) lines::iterator) {
+                String line = rawLine.trim();
+                if (!line.startsWith("data:")) {
+                    continue;
+                }
+                String payload = line.substring(5).trim();
+                if (payload.isEmpty() || "[DONE]".equals(payload)) {
+                    continue;
+                }
+                JsonNode chunk = mapper.readTree(payload);
+                JsonNode candidates = chunk.path("candidates");
+                if (!candidates.isArray() || candidates.isEmpty()) {
+                    continue;
+                }
+                JsonNode parts = candidates.get(0).path("content").path("parts");
+                if (!parts.isArray()) {
+                    continue;
+                }
+                for (JsonNode part : parts) {
+                    boolean isThought = part.path("thought").asBoolean(false);
+                    String text = part.path("text").asText("");
+                    if (text.isEmpty()) {
+                        continue;
+                    }
+                    if (isThought) {
+                        reasoningChunks++;
+                        if (reasoningChunks == 1 || reasoningChunks % 25 == 0) {
+                            job.updateMessage(selection.label() + " sedang menganalisis (" + stageLabel + ")...");
+                        }
+                    } else {
+                        contentBuilder.append(text);
+                        if (contentBuilder.length() % 80 < text.length()) {
+                            job.updateMessage("Menyusun ringkasan " + stageLabel + " (" + contentBuilder.length() + " karakter)...");
+                        }
+                    }
+                }
+            }
+        }
+
+        String content = contentBuilder.toString().trim();
+        if (content.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "Respon AI kosong");
+        }
+        return content;
     }
 
     private String callNvidiaApi(String userPrompt, ModelSelection selection, SummarizeJob job, String stageLabel) {

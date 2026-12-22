@@ -150,6 +150,15 @@ export default function AiSummarizerPanel({
   const [loadingInitial, setLoadingInitial] = useState(initialSummaries === null);
   const [selectedModel, setSelectedModel] = useState(AI_MODELS[0].id);
 
+  useEffect(() => {
+    if (isPro) {
+      const proModel = AI_MODELS.find((m) => m.tier === 'pro');
+      if (proModel) {
+        setSelectedModel(proModel.id);
+      }
+    }
+  }, [isPro]);
+
   const [jobState, setJobState] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
