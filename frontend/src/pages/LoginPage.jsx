@@ -33,7 +33,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex-1 flex flex-col justify-center items-center px-4 py-12">
-      <Card variant="elevated" className="w-full max-w-md p-7 sm:p-9 space-y-6">
+      <Card data-book-safe-zone variant="elevated" className="w-full max-w-md p-7 sm:p-9 space-y-6">
         <div className="space-y-1.5 text-center">
           <h1 className="text-2xl font-extrabold text-academic-heading tracking-tight">
             Masuk ke SukaBaca

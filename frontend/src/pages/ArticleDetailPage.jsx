@@ -129,7 +129,7 @@ export default function ArticleDetailPage() {
 
   if (!journal) {
     return (
-      <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-8 py-16 text-center space-y-4">
+      <div data-book-safe-zone className="flex-1 max-w-4xl mx-auto px-4 sm:px-8 py-16 text-center space-y-4">
         <h1 className="text-xl font-bold text-academic-heading">Publikasi Tidak Ditemukan</h1>
         <p className="text-xs sm:text-sm text-academic-muted">
           Artikel jurnal yang Anda tuju mungkin telah dihapus atau dipindahkan.

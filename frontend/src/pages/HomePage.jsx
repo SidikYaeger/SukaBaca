@@ -4,7 +4,6 @@ import { useReducedMotion } from 'motion/react';
 import { Search as SearchIcon } from 'lucide-react';
 import { ACADEMIC_TOPICS, JOURNAL_CATEGORIES } from '../config/app.config';
 import { Button, Input } from '../components/common/UIPrimitives';
-import FloatingBooks3D from '../components/home/FloatingBooks3D';
 
 export default function HomePage() {
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -74,14 +73,10 @@ export default function HomePage() {
     ? ACADEMIC_TOPICS[0]
     : displayedText || '\u00A0';
 
-  const heroRef = React.useRef(null);
-
   return (
     <div className="relative flex-1 flex flex-col items-center justify-center overflow-x-clip px-4 sm:px-8 py-16 sm:py-24 w-full">
-      <FloatingBooks3D heroRef={heroRef} />
-
       {/* Centered Editorial Hero & Search */}
-      <section ref={heroRef} className="relative z-10 text-center max-w-3xl mx-auto w-full space-y-8">
+      <section data-book-safe-zone className="relative z-10 text-center max-w-3xl mx-auto w-full space-y-8">
         <div className="reveal-item reveal-delay-1 space-y-4">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-academic-heading tracking-tight leading-[1.15] max-w-[68ch] mx-auto text-balance">
             Jelajahi <span className="text-academic-primary"><span>{displayedTopic}</span>{!prefersReducedMotion && (

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { History, Bookmark, ArrowLeft, BookOpen, AlertCircle } from 'lucide-react';
 import JournalCard from '../components/journal/JournalCard';
+import ScatteredBooksStack3D from '../components/upload/ScatteredBooksStack3D';
 import { Button, Card, Skeleton } from '../components/common/UIPrimitives';
 import { journalService, canManageJournal } from '../services/journal.service';
 import { useAuth } from '../context/AuthContext';
@@ -69,7 +70,7 @@ export default function HistoryPage() {
   const currentList = activeTab === 'saved' ? savedJournals : readingHistory;
 
   return (
-    <div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
+    <div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <Button variant="secondary" size="sm" icon={ArrowLeft} onClick={() => navigate('/upload')}>
           Kembali ke Dashboard
@@ -173,6 +174,10 @@ export default function HistoryPage() {
           ))}
         </div>
       )}
+
+      <div className="mt-auto pt-4">
+        <ScatteredBooksStack3D />
+      </div>
     </div>
   );
 }

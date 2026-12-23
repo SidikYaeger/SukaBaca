@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   motion,
   useMotionValue,
@@ -100,22 +101,42 @@ const BOOKS = [
   },
 ];
 
-function FloatingBookItem({ book, smoothX, smoothY, shouldReduceMotion, heroRef }) {
+function FloatingBookItem({ book, smoothX, smoothY, shouldReduceMotion, heroRef, pathname }) {
   const bookRef = React.useRef(null);
   const [isColliding, setIsColliding] = React.useState(false);
 
-  // Check collision between book and hero section
+  // Check collision between book and hero section / safe zones
   const checkCollision = React.useCallback(() => {
-    if (!heroRef?.current || !bookRef.current) return;
-    const heroRect = heroRef.current.getBoundingClientRect();
+    if (!bookRef.current) return;
     const bookRect = bookRef.current.getBoundingClientRect();
-    const overlap = !(
-      heroRect.right < bookRect.left ||
-      heroRect.left > bookRect.right ||
-      heroRect.bottom < bookRect.top ||
-      heroRect.top > bookRect.bottom
-    );
-    setIsColliding(overlap);
+    if (bookRect.width === 0 || bookRect.height === 0) {
+      setIsColliding(false);
+      return;
+    }
+
+    const overlaps = (rect) =>
+      rect.width > 0 &&
+      rect.height > 0 &&
+      !(
+        rect.right < bookRect.left ||
+        rect.left > bookRect.right ||
+        rect.bottom < bookRect.top ||
+        rect.top > bookRect.bottom
+      );
+
+    let colliding = false;
+    if (heroRef?.current && overlaps(heroRef.current.getBoundingClientRect())) {
+      colliding = true;
+    } else if (typeof document !== 'undefined') {
+      const safeZones = document.querySelectorAll('[data-book-safe-zone]');
+      for (const el of safeZones) {
+        if (overlaps(el.getBoundingClientRect())) {
+          colliding = true;
+          break;
+        }
+      }
+    }
+    setIsColliding(colliding);
   }, [heroRef]);
 
   React.useEffect(() => {
@@ -132,7 +153,7 @@ function FloatingBookItem({ book, smoothX, smoothY, shouldReduceMotion, heroRef 
       window.removeEventListener('resize', checkCollision);
       clearInterval(interval);
     };
-  }, [checkCollision]);
+  }, [checkCollision, pathname]);
 
   const parallaxRotateY = useTransform(
     smoothX,
@@ -177,10 +198,18 @@ function FloatingBookItem({ book, smoothX, smoothY, shouldReduceMotion, heroRef 
         ease: 'linear',
       };
 
+  const hasBottomBookStack = ['/upload', '/upload-form', '/history', '/search'].includes(pathname);
+  let positionClass = book.positionClass;
+  if (hasBottomBookStack && book.id === 'book-ink-bl') {
+    positionClass = 'hidden 2xl:block 2xl:left-[7%] 2xl:bottom-[10%] 2xl:scale-95';
+  } else if (hasBottomBookStack && book.id === 'book-editorial-br') {
+    positionClass = 'hidden 2xl:block 2xl:right-[7%] 2xl:bottom-[11%] 2xl:scale-95';
+  }
+
   return (
     <div
       ref={bookRef}
-      className={`absolute ${book.positionClass}`}
+      className={`absolute ${positionClass}`}
       style={{
         perspective: 1000,
         opacity: isColliding ? 0.2 : book.baseOpacity,
@@ -222,6 +251,7 @@ function FloatingBookItem({ book, smoothX, smoothY, shouldReduceMotion, heroRef 
 }
 
 export default function FloatingBooks3D({ heroRef }) {
+  const { pathname } = useLocation();
   const shouldReduceMotion = false;
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -248,7 +278,7 @@ export default function FloatingBooks3D({ heroRef }) {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 pointer-events-none select-none overflow-hidden"
+      className="fixed top-16 inset-x-0 bottom-0 z-0 pointer-events-none select-none overflow-hidden"
     >
       {BOOKS.map((book) => (
         <FloatingBookItem
@@ -258,6 +288,7 @@ export default function FloatingBooks3D({ heroRef }) {
           smoothY={smoothY}
           shouldReduceMotion={Boolean(shouldReduceMotion)}
           heroRef={heroRef}
+          pathname={pathname}
         />
       ))}
     </div>

@@ -5,6 +5,7 @@ import { journalService } from '../services/journal.service';
 import { JOURNAL_CATEGORIES } from '../config/app.config';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, Input, Select, Textarea } from '../components/common/UIPrimitives';
+import ScatteredBooksStack3D from '../components/upload/ScatteredBooksStack3D';
 
 export default function UploadFormPage() {
   const [title, setTitle] = useState('');
@@ -64,7 +65,7 @@ export default function UploadFormPage() {
   };
 
   return (
-    <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
+    <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <Button variant="secondary" size="sm" icon={ArrowLeft} onClick={() => navigate('/upload')}>
           Kembali ke Dashboard
@@ -239,6 +240,10 @@ export default function UploadFormPage() {
           </div>
         </form>
       </Card>
+
+      <div className="mt-auto pt-4">
+        <ScatteredBooksStack3D />
+      </div>
     </div>
   );
 }

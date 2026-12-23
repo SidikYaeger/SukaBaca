@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import JournalCard from '../components/journal/JournalCard';
 import JournalFilterSidebar from '../components/journal/JournalFilterSidebar';
+import ScatteredBooksStack3D from '../components/upload/ScatteredBooksStack3D';
 import { Button, Card, Input, Select, Skeleton } from '../components/common/UIPrimitives';
 import { journalService, canManageJournal } from '../services/journal.service';
 import { SORT_OPTIONS } from '../config/app.config';
@@ -264,7 +265,7 @@ export default function SearchPage() {
   const closingAttr = isFilterDrawerExiting ? { 'data-closing': '' } : {};
 
   return (
-    <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-6">
+    <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex flex-col gap-6">
       {/* Top Search Controls Bar */}
       <Card className="p-3.5 sm:p-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -619,6 +620,10 @@ export default function SearchPage() {
           )}
         </div>
       </section>
+
+      <div className="mt-auto pt-4">
+        <ScatteredBooksStack3D />
+      </div>
     </div>
   );
 }
