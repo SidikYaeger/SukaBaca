@@ -7,7 +7,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
     name = "saved_journals",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "journal_id"})
+    uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "journal_id"}),
+    indexes = @Index(name = "idx_saved_journals_user_saved", columnList = "user_id, saved_at")
 )
 public class SavedJournal {
 

@@ -24,6 +24,16 @@ public final class TokenService {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final long TTL_SECONDS = 7L * 24 * 60 * 60;
     private static final byte[] SECRET_BYTES = initSecret();
+    private static final SecretKeySpec HMAC_KEY = new SecretKeySpec(SECRET_BYTES, "HmacSHA256");
+    private static final ThreadLocal<Mac> HMAC_MAC = ThreadLocal.withInitial(() -> {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(HMAC_KEY);
+            return mac;
+        } catch (Exception e) {
+            throw new IllegalStateException("HmacSHA256 initialization failed", e);
+        }
+    });
 
     private TokenService() {}
 
@@ -112,9 +122,9 @@ public final class TokenService {
         }
     }
 
-    private static byte[] hmac(byte[] data) throws Exception {
-        Mac mac = Mac.getInstance("HmacSHA256");
-        mac.init(new SecretKeySpec(SECRET_BYTES, "HmacSHA256"));
+    private static byte[] hmac(byte[] data) {
+        Mac mac = HMAC_MAC.get();
+        mac.reset();
         return mac.doFinal(data);
     }
 

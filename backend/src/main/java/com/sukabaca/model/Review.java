@@ -6,7 +6,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "reviews")
+@Table(
+    name = "reviews",
+    indexes = {
+        @Index(name = "idx_reviews_journal_id", columnList = "jurnal_id"),
+        @Index(name = "idx_reviews_user_id", columnList = "user_id")
+    }
+)
 public class Review {
 
     @Id
@@ -72,12 +78,16 @@ public class Review {
         if (reviews == null || reviews.isEmpty()) {
             return 0.0;
         }
-        double total = reviews.stream()
-                .filter(r -> r.getRating() != null)
-                .mapToInt(Review::getRating)
-                .sum();
-        long count = reviews.stream().filter(r -> r.getRating() != null).count();
-        return count == 0 ? 0.0 : Math.round((total / count) * 10.0) / 10.0;
+        long total = 0L;
+        long count = 0L;
+        for (Review r : reviews) {
+            Integer val = r.getRating();
+            if (val != null) {
+                total += val;
+                count++;
+            }
+        }
+        return count == 0L ? 0.0 : Math.round(((double) total / count) * 10.0) / 10.0;
     }
 
     // --- Getters & Setters ---
