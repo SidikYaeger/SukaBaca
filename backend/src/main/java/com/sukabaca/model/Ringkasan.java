@@ -5,7 +5,10 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "ringkasan")
+@Table(
+    name = "ringkasan",
+    indexes = @Index(name = "idx_ringkasan_journal_id", columnList = "jurnal_id")
+)
 public class Ringkasan {
 
     @Id

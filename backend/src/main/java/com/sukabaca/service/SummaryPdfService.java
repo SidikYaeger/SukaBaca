@@ -16,7 +16,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -28,11 +31,22 @@ public class SummaryPdfService {
     private static final float PAGE_HEIGHT = PDRectangle.A4.getHeight();
     private static final float CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
     private static final float BOTTOM_MARGIN = 54f;
+    private static final int MAX_CACHE_ENTRIES = 64;
 
     private static final Pattern HEADING_PATTERN = Pattern.compile("^#{1,6}\\s+(.+)$");
     private static final Pattern RULE_PATTERN = Pattern.compile("^([-*_])\\1{2,}$");
     private static final Pattern BULLET_PATTERN = Pattern.compile("^[-*•]\\s+(.+)$");
     private static final Pattern BOLD_ONLY_PATTERN = Pattern.compile("^\\*\\*(.+?)\\*\\*:?$");
+    private static final Pattern INLINE_PATTERN = Pattern.compile("(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*)");
+
+    private final Map<String, byte[]> pdfCache = Collections.synchronizedMap(
+            new LinkedHashMap<>(MAX_CACHE_ENTRIES + 1, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
+                    return size() > MAX_CACHE_ENTRIES;
+                }
+            }
+    );
 
     private record TextRun(String text, boolean bold, boolean italic) {}
 
@@ -40,6 +54,17 @@ public class SummaryPdfService {
      * Generates a typeset A4 PDF document from the journal metadata and AI summary.
      */
     public byte[] generateSummaryPdf(Journal journal, Ringkasan ringkasan) throws IOException {
+        String cacheKey = buildCacheKey(journal, ringkasan);
+        byte[] cached = pdfCache.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+        byte[] generated = renderPdfBytes(journal, ringkasan);
+        pdfCache.put(cacheKey, generated);
+        return generated;
+    }
+
+    private byte[] renderPdfBytes(Journal journal, Ringkasan ringkasan) throws IOException {
         try (PDDocument doc = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             PDType1Font regular = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
             PDType1Font bold = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
@@ -47,40 +72,54 @@ public class SummaryPdfService {
 
             PdfCursor cursor = new PdfCursor(doc, regular, bold, italic);
             cursor.startPage();
-
-            cursor.drawHeaderBanner("SUKABACA  |  RINGKASAN EKSEKUTIF AI");
-
-            String title = safeText(journal.getTitle());
-            cursor.drawWrappedParagraph(title, bold, 14f, 19f, 0f, 38, 16, 85);
-            cursor.advance(4f);
-
-            String year = journal.getPublishDate() != null ? journal.getPublishDate() : "-";
-            String category = journal.getCategory() != null ? journal.getCategory() : "-";
-            String author = journal.getAuthor() != null ? journal.getAuthor() : "-";
-            cursor.drawWrappedParagraph(
-                    safeText("Penulis: " + author + "   |   Tahun: " + year + "   |   Kategori: " + category),
-                    regular, 9.5f, 13f, 0f, 85, 85, 99
-            );
-
-            String created = ringkasan.getTanggalDibuat() != null
-                    ? ringkasan.getTanggalDibuat().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm"))
-                    : "-";
-            cursor.drawWrappedParagraph(
-                    safeText("Model AI: " + ringkasan.getModel() + "   |   Dibuat: " + created),
-                    italic, 9f, 13f, 0f, 107, 114, 128
-            );
-
-            cursor.advance(6f);
-            cursor.drawRule();
-            cursor.advance(10f);
-
-            String rawBody = ringkasan.getIsi() != null ? ringkasan.getIsi() : "";
-            renderBody(cursor, rawBody);
-
+            renderHeaderMetadata(cursor, journal, ringkasan, regular, bold, italic);
+            renderBody(cursor, ringkasan.getIsi() != null ? ringkasan.getIsi() : "");
             cursor.finishFooters();
             doc.save(out);
             return out.toByteArray();
         }
+    }
+
+    private void renderHeaderMetadata(PdfCursor cursor, Journal journal, Ringkasan ringkasan,
+                                      PDFont regular, PDFont bold, PDFont italic) throws IOException {
+        cursor.drawHeaderBanner("SUKABACA  |  RINGKASAN EKSEKUTIF AI");
+        cursor.drawWrappedParagraph(safeText(journal.getTitle()), bold, 14f, 19f, 0f, 38, 16, 85);
+        cursor.advance(4f);
+
+        String year = journal.getPublishDate() != null ? journal.getPublishDate() : "-";
+        String category = journal.getCategory() != null ? journal.getCategory() : "-";
+        String author = journal.getAuthor() != null ? journal.getAuthor() : "-";
+        cursor.drawWrappedParagraph(
+                safeText("Penulis: " + author + "   |   Tahun: " + year + "   |   Kategori: " + category),
+                regular, 9.5f, 13f, 0f, 85, 85, 99
+        );
+
+        String created = ringkasan.getTanggalDibuat() != null
+                ? ringkasan.getTanggalDibuat().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm"))
+                : "-";
+        cursor.drawWrappedParagraph(
+                safeText("Model AI: " + ringkasan.getModel() + "   |   Dibuat: " + created),
+                italic, 9f, 13f, 0f, 107, 114, 128
+        );
+        cursor.advance(6f);
+        cursor.drawRule();
+        cursor.advance(10f);
+    }
+
+    private String buildCacheKey(Journal journal, Ringkasan ringkasan) {
+        String isi = ringkasan.getIsi() != null ? ringkasan.getIsi() : "";
+        return String.join("|",
+                String.valueOf(ringkasan.getRingkasanId()),
+                String.valueOf(journal.getId()),
+                safeText(journal.getTitle()),
+                safeText(journal.getAuthor()),
+                safeText(journal.getPublishDate()),
+                safeText(journal.getCategory()),
+                safeText(ringkasan.getModel()),
+                String.valueOf(ringkasan.getTanggalDibuat()),
+                String.valueOf(isi.length()),
+                String.valueOf(isi.hashCode())
+        );
     }
 
     private void renderBody(PdfCursor cursor, String rawBody) throws IOException {
@@ -136,8 +175,7 @@ public class SummaryPdfService {
     private List<TextRun> parseInlineRuns(String text) {
         List<TextRun> runs = new ArrayList<>();
         String cleanInput = text.replace("`", "");
-        Pattern inlinePattern = Pattern.compile("(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*)");
-        Matcher matcher = inlinePattern.matcher(cleanInput);
+        Matcher matcher = INLINE_PATTERN.matcher(cleanInput);
         int pos = 0;
         while (matcher.find()) {
             if (matcher.start() > pos) {
