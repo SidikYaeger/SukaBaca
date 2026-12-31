@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Star, Download, Eye, ArrowLeft, FileText, Bookmark, Trash2, AlertCircle } from 'lucide-react';
 import ReviewSection from '../components/journal/ReviewSection';
@@ -20,6 +20,7 @@ export default function ArticleDetailPage() {
   const [downloading, setDownloading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const recordedViewIdRef = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -32,6 +33,18 @@ export default function ArticleDetailPage() {
         setJournal(item);
 
         if (item) {
+          if (recordedViewIdRef.current !== String(id)) {
+            recordedViewIdRef.current = String(id);
+            journalService
+              .recordView(id)
+              .then((res) => {
+                if (isMounted && res && typeof res.views === 'number') {
+                  setJournal((prev) => (prev ? { ...prev, views: res.views } : prev));
+                }
+              })
+              .catch(() => {});
+          }
+
           const [aiSums, revs] = await Promise.all([
             journalService.getAiSummaries(id),
             reviewService.getReviewsByJournal(id),

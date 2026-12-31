@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download, FileText, Sparkles, X } from 'lucide-react';
 import AiSummarizerPanel from '../components/journal/AiSummarizerPanel';
@@ -12,6 +12,7 @@ export default function JournalViewPage() {
   const [docxPreview, setDocxPreview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showSummarizer, setShowSummarizer] = useState(false);
+  const recordedViewIdRef = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -20,6 +21,10 @@ export default function JournalViewPage() {
         const item = await journalService.getJournalById(id);
         if (!isMounted) return;
         setJournal(item);
+        if (item && recordedViewIdRef.current !== String(id)) {
+          recordedViewIdRef.current = String(id);
+          journalService.recordView(id).catch(() => {});
+        }
         if (item?.fileName && ['DOCX', 'DOC', 'TXT'].includes((item.formatFile || '').toUpperCase())) {
           const preview = await journalService.getDocxPreview(id).catch(() => null);
           if (isMounted) setDocxPreview(preview);

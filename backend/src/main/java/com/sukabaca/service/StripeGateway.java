@@ -13,6 +13,9 @@ import com.sukabaca.security.EnvLoader;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
+import java.net.URI;
+import java.util.Locale;
+
 @Component
 public class StripeGateway {
 
@@ -20,12 +23,16 @@ public class StripeGateway {
     private static final String DEFAULT_FRONTEND_URL = "http://localhost:5173";
 
     public Session createProCheckoutSession(User user) {
+        return createProCheckoutSession(user, null);
+    }
+
+    public Session createProCheckoutSession(User user, String requestOrigin) {
         Stripe.apiKey = requireStripeSecretKey();
         String priceId = EnvLoader.get("STRIPE_PRICE_PRO");
         if (priceId == null || priceId.isBlank()) {
             priceId = DEFAULT_STRIPE_PRICE_PRO;
         }
-        String frontendUrl = resolveFrontendUrl();
+        String frontendUrl = resolveFrontendUrl(requestOrigin);
         try {
             SessionCreateParams params = SessionCreateParams.builder()
                     .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
@@ -98,10 +105,64 @@ public class StripeGateway {
     }
 
     public String resolveFrontendUrl() {
-        String configured = EnvLoader.get("FRONTEND_URL");
-        if (configured != null && !configured.isBlank()) {
-            return configured.endsWith("/") ? configured.substring(0, configured.length() - 1) : configured;
+        return resolveFrontendUrl(null);
+    }
+
+    public String resolveFrontendUrl(String requestOrigin) {
+        String configured = normalizeOrigin(EnvLoader.get("FRONTEND_URL"));
+        String candidate = normalizeOrigin(requestOrigin);
+        if (candidate != null && isAllowedReturnOrigin(candidate, configured)) {
+            return candidate;
+        }
+        if (configured != null) {
+            return configured;
         }
         return DEFAULT_FRONTEND_URL;
+    }
+
+    private static String normalizeOrigin(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            URI uri = URI.create(raw.trim());
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if (scheme == null || host == null) {
+                return null;
+            }
+            scheme = scheme.toLowerCase(Locale.ROOT);
+            if (!"http".equals(scheme) && !"https".equals(scheme)) {
+                return null;
+            }
+            int port = uri.getPort();
+            boolean defaultPort = port == -1
+                    || ("http".equals(scheme) && port == 80)
+                    || ("https".equals(scheme) && port == 443);
+            return scheme + "://" + host.toLowerCase(Locale.ROOT) + (defaultPort ? "" : ":" + port);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static boolean isAllowedReturnOrigin(String origin, String configuredOrigin) {
+        if (origin.equalsIgnoreCase(configuredOrigin)) {
+            return true;
+        }
+        try {
+            URI uri = URI.create(origin);
+            String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.ROOT) : "";
+            String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase(Locale.ROOT) : "";
+            if ("localhost".equals(host) || "127.0.0.1".equals(host)) {
+                return true;
+            }
+            return "https".equals(scheme) && (
+                    host.endsWith(".ngrok-free.dev")
+                    || host.endsWith(".ngrok-free.app")
+                    || host.endsWith(".ngrok.io")
+            );
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 }

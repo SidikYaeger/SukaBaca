@@ -98,6 +98,12 @@ export const journalService = {
     });
   },
 
+  async recordView(id) {
+    return await request(API_ENDPOINTS.JOURNAL_VIEW(id), {
+      method: 'POST'
+    });
+  },
+
   async downloadJournal(id, fileName = 'journal.pdf') {
     await request(API_ENDPOINTS.JOURNAL_DOWNLOAD(id), { method: 'POST' }).catch(() => {});
     const raw = await request(`${API_ENDPOINTS.JOURNAL_FILE(id)}?download=true`);
@@ -192,7 +198,12 @@ export const journalService = {
   async getUserHistory() {
     const data = await request(API_ENDPOINTS.USER_HISTORY);
     if (!Array.isArray(data)) return [];
-    return data.map((entry) => normalizeJournal(entry.journal || entry));
+    return data.map((entry) => ({
+      ...normalizeJournal(entry.journal || entry),
+      historyId: entry.historyId ?? null,
+      historyAction: entry.actionType || null,
+      historyAt: entry.createdAt || null
+    }));
   },
 
   async getUserBookmarks() {

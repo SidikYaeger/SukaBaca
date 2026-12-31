@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sukabaca.exception.ApiException;
 import com.sukabaca.exception.ContextLengthExceededException;
 import com.sukabaca.security.EnvLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
@@ -23,8 +25,10 @@ import java.util.stream.Stream;
 @Component
 public class AiProviderClient {
 
-    private static final String NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-    private static final String GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
+    private static final Logger LOG = LoggerFactory.getLogger(AiProviderClient.class);
+    private static final String DEFAULT_VERTEX_PROJECT_ID = "gen-lang-client-0112433354";
+    private static final String DEFAULT_VERTEX_LOCATION = "global";
+    private static final String VERTEX_BASE_URL = "https://aiplatform.googleapis.com/v1/";
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(240);
 
     private final ObjectMapper mapper = new ObjectMapper();
@@ -42,35 +46,26 @@ public class AiProviderClient {
                             AiSummarizationService.ModelSelection selection,
                             SummarizeJob job,
                             String stageLabel) {
-        if (selection.isPro()) {
-            return callGemini(userPrompt, selection, job, stageLabel);
-        }
-        return callNvidia(userPrompt, selection, job, stageLabel);
+        return callVertexGemini(userPrompt, selection, job, stageLabel);
     }
 
-    private String callGemini(String userPrompt,
-                              AiSummarizationService.ModelSelection selection,
-                              SummarizeJob job,
-                              String stageLabel) {
-        String apiKey = requireEnvKey("GEMINI_API_KEY",
-                "GEMINI_API_KEY belum diatur. Tambahkan GEMINI_API_KEY di file .env lalu restart backend.");
-        String payload = buildGeminiPayload(userPrompt);
-        String url = GEMINI_BASE_URL + selection.modelId() + ":streamGenerateContent?alt=sse";
+    private String callVertexGemini(String userPrompt,
+                                    AiSummarizationService.ModelSelection selection,
+                                    SummarizeJob job,
+                                    String stageLabel) {
+        String apiKey = requireEnvKey("VERTEX_API_KEY",
+                "VERTEX_API_KEY belum diatur. Tambahkan VERTEX_API_KEY di file .env lalu restart backend.");
+        String projectId = optionalEnv("VERTEX_PROJECT_ID", DEFAULT_VERTEX_PROJECT_ID);
+        String location = optionalEnv("VERTEX_LOCATION", DEFAULT_VERTEX_LOCATION);
+        String payload = buildVertexGeminiPayload(userPrompt, selection);
+        String url = VERTEX_BASE_URL
+                + "projects/" + projectId
+                + "/locations/" + location
+                + "/publishers/google/models/" + selection.modelId()
+                + ":streamGenerateContent?alt=sse";
         return executeWithRetry(
-                () -> executeStream(url, "x-goog-api-key", apiKey, payload, true, selection, job, stageLabel),
-                selection, job, stageLabel, "Gagal menghubungi layanan SukaBaca AI (Gemini)"
-        );
-    }
-
-    private String callNvidia(String userPrompt,
-                              AiSummarizationService.ModelSelection selection,
-                              SummarizeJob job,
-                              String stageLabel) {
-        String apiKey = requireEnvKey("NVIDIA_API_KEY", "Layanan ringkasan AI sedang tidak tersedia");
-        String payload = buildNvidiaPayload(userPrompt, selection);
-        return executeWithRetry(
-                () -> executeStream(NVIDIA_URL, "Authorization", "Bearer " + apiKey, payload, false, selection, job, stageLabel),
-                selection, job, stageLabel, "Gagal menghubungi layanan SukaBaca AI"
+                () -> executeStream(url, "x-goog-api-key", apiKey, payload, selection, job, stageLabel),
+                selection, job, stageLabel, "Gagal menghubungi layanan SukaBaca AI (Vertex AI)"
         );
     }
 
@@ -109,7 +104,6 @@ public class AiProviderClient {
                                  String authHeaderName,
                                  String authHeaderValue,
                                  String payloadJson,
-                                 boolean geminiFormat,
                                  AiSummarizationService.ModelSelection selection,
                                  SummarizeJob job,
                                  String stageLabel) throws Exception {
@@ -123,13 +117,12 @@ public class AiProviderClient {
 
         HttpResponse<Stream<String>> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofLines());
         if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
-            handleErrorStatus(resp, geminiFormat);
+            handleErrorStatus(resp);
         }
-        return consumeSseStream(resp.body(), geminiFormat, selection, job, stageLabel);
+        return consumeSseStream(resp.body(), selection, job, stageLabel);
     }
 
     private String consumeSseStream(Stream<String> lineStream,
-                                    boolean geminiFormat,
                                     AiSummarizationService.ModelSelection selection,
                                     SummarizeJob job,
                                     String stageLabel) throws Exception {
@@ -142,11 +135,7 @@ public class AiProviderClient {
                     continue;
                 }
                 JsonNode chunk = mapper.readTree(payload);
-                if (geminiFormat) {
-                    appendGeminiChunk(chunk, contentBuilder, reasoningCounter, selection, job, stageLabel);
-                } else {
-                    appendNvidiaChunk(chunk, contentBuilder, reasoningCounter, selection, job, stageLabel);
-                }
+                appendGeminiChunk(chunk, contentBuilder, reasoningCounter, selection, job, stageLabel);
             }
         }
         String content = contentBuilder.toString().trim();
@@ -179,27 +168,13 @@ public class AiProviderClient {
         }
     }
 
-    private void appendNvidiaChunk(JsonNode chunk, StringBuilder contentBuilder, int[] reasoningCounter,
-                                   AiSummarizationService.ModelSelection selection, SummarizeJob job, String stageLabel) {
-        JsonNode choices = chunk.path("choices");
-        if (!choices.isArray() || choices.isEmpty()) {
-            return;
-        }
-        JsonNode delta = choices.get(0).path("delta");
-        if (delta.hasNonNull("reasoning_content") && !delta.get("reasoning_content").asText("").isEmpty()) {
-            reportReasoning(reasoningCounter, selection, job, stageLabel);
-        }
-        if (delta.hasNonNull("content")) {
-            appendContent(contentBuilder, delta.get("content").asText(""), job, stageLabel);
-        }
-    }
-
-    private void handleErrorStatus(HttpResponse<Stream<String>> resp, boolean geminiFormat) {
+    private void handleErrorStatus(HttpResponse<Stream<String>> resp) {
         String errBody;
         try (Stream<String> lines = resp.body()) {
             errBody = lines.collect(Collectors.joining("\n"));
         }
         int status = resp.statusCode();
+        LOG.warn("AI provider Vertex AI returned HTTP {}", status);
         if (status == 400 || status == 413 || status == 422) {
             if (isContextLengthError(errBody)) {
                 throw new ContextLengthExceededException("Context length exceeded");
@@ -207,43 +182,35 @@ public class AiProviderClient {
             throw new ApiException(HttpStatus.BAD_GATEWAY, "Permintaan ringkasan AI tidak dapat diproses saat ini");
         }
         if (status == 401 || status == 403) {
-            String msg = geminiFormat
-                    ? "Layanan ringkasan AI (Gemini) sedang tidak tersedia"
-                    : "Layanan ringkasan AI sedang tidak tersedia";
-            throw new ApiException(HttpStatus.BAD_GATEWAY, msg);
+            throw new ApiException(HttpStatus.BAD_GATEWAY,
+                    "Akses layanan SukaBaca AI (Vertex AI) ditolak. Periksa VERTEX_API_KEY dan izin IAM aiplatform.user.");
+        }
+        if (status == 402) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY,
+                    "Kredit GCP untuk layanan SukaBaca AI (Vertex AI) telah habis. Periksa billing proyek Google Cloud.");
+        }
+        if (status == 404 || status == 410) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY,
+                    "Model ringkasan Vertex AI tidak ditemukan atau tidak tersedia pada proyek ini.");
         }
         throw new ApiException(HttpStatus.BAD_GATEWAY, "Layanan SukaBaca AI sedang sibuk, silakan coba beberapa saat lagi");
     }
 
-    private String buildGeminiPayload(String userPrompt) {
+    private String buildVertexGeminiPayload(String userPrompt, AiSummarizationService.ModelSelection selection) {
         Map<String, Object> generationConfig = new LinkedHashMap<>();
         generationConfig.put("temperature", 0.25);
         generationConfig.put("topP", 0.95);
-        generationConfig.put("maxOutputTokens", 16384);
+        generationConfig.put("maxOutputTokens", selection.isPro() ? 8192 : 4096);
+        if (selection.isPro()) {
+            generationConfig.put("thinkingConfig", Map.of("thinkingLevel", "LOW"));
+        } else {
+            generationConfig.put("thinkingConfig", Map.of("thinkingBudget", 128));
+        }
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("systemInstruction", Map.of("parts", List.of(Map.of("text", AiChunkFormatter.SYSTEM_PROMPT))));
         body.put("contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", userPrompt)))));
         body.put("generationConfig", generationConfig);
-        return toJson(body);
-    }
-
-    private String buildNvidiaPayload(String userPrompt, AiSummarizationService.ModelSelection selection) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("model", selection.modelId());
-        body.put("messages", List.of(
-                Map.of("role", "system", "content", AiChunkFormatter.SYSTEM_PROMPT),
-                Map.of("role", "user", "content", userPrompt)
-        ));
-        body.put("temperature", selection.isPro() ? 0.25 : 0.3);
-        body.put("top_p", 0.95);
-        body.put("max_tokens", selection.isPro() ? 16384 : 4096);
-        body.put("stream", true);
-        if (selection.isPro()) {
-            body.put("chat_template_kwargs", Map.of("enable_thinking", true));
-        } else {
-            body.put("reasoning_effort", "low");
-        }
         return toJson(body);
     }
 
@@ -304,6 +271,11 @@ public class AiProviderClient {
             Thread.currentThread().interrupt();
             throw new ApiException(HttpStatus.BAD_GATEWAY, "Proses ringkasan AI terhenti");
         }
+    }
+
+    private static String optionalEnv(String keyName, String defaultValue) {
+        String val = EnvLoader.get(keyName);
+        return (val != null && !val.isBlank()) ? val : defaultValue;
     }
 
     private static String requireEnvKey(String keyName, String errorMessage) {

@@ -1,12 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { History, Bookmark, ArrowLeft, BookOpen, AlertCircle } from 'lucide-react';
+import { History, Bookmark, ArrowLeft, BookOpen, AlertCircle, Clock } from 'lucide-react';
 import JournalCard from '../components/journal/JournalCard';
 import ScatteredBooksStack3D from '../components/upload/ScatteredBooksStack3D';
-import { Button, Card, Skeleton } from '../components/common/UIPrimitives';
+import { Badge, Button, Card, Skeleton } from '../components/common/UIPrimitives';
 import { journalService, canManageJournal } from '../services/journal.service';
 import { useAuth } from '../context/AuthContext';
 import { cardRevealClass } from '../hooks/useStaggeredReveal';
+
+const HISTORY_ACTION_META = {
+  VIEWED: { label: 'Dilihat', variant: 'brand' },
+  DOWNLOADED: { label: 'Diunduh', variant: 'success' },
+  SUMMARIZED: { label: 'Dirangkum', variant: 'pro' },
+  UPLOADED: { label: 'Diunggah', variant: 'neutral' },
+};
+
+function formatHistoryDate(isoString) {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
 
 export default function HistoryPage() {
   const [activeTab, setActiveTab] = useState('saved');
@@ -23,16 +43,31 @@ export default function HistoryPage() {
     setLoading(true);
 
     const loadData = async () => {
+      setActionError('');
       try {
-        const [saved, hist] = await Promise.all([
+        const [savedRes, histRes] = await Promise.allSettled([
           journalService.getUserBookmarks(),
           journalService.getUserHistory(),
         ]);
         if (!isMounted) return;
-        setSavedJournals(saved);
-        setReadingHistory(hist);
-      } catch {
-        // Fallback
+
+        if (savedRes.status === 'fulfilled') {
+          setSavedJournals(savedRes.value);
+        }
+        if (histRes.status === 'fulfilled') {
+          setReadingHistory(histRes.value);
+        }
+
+        const errors = [];
+        if (savedRes.status === 'rejected') {
+          errors.push('jurnal tersimpan');
+        }
+        if (histRes.status === 'rejected') {
+          errors.push('riwayat baca');
+        }
+        if (errors.length > 0) {
+          setActionError(`Gagal memuat ${errors.join(' dan ')}. Silakan muat ulang halaman.`);
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -158,20 +193,49 @@ export default function HistoryPage() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {currentList.map((journal, idx) => (
-            <div key={journal.id} className={cardRevealClass(idx)}>
-              <JournalCard
-                journal={{ ...journal, isSaved: activeTab === 'saved' ? true : journal.isSaved }}
-                onToggleBookmark={activeTab === 'saved' ? (jid) => handleToggleBookmark(jid) : null}
-                onDownload={(jid, fname) => journalService.downloadJournal(jid, fname)}
-                onDelete={
-                  canManageJournal(journal, { isAuthenticated, user, profile })
-                    ? handleDeleteJournal
-                    : null
-                }
-              />
-            </div>
-          ))}
+          {currentList.map((journal, idx) => {
+            const actionMeta =
+              activeTab === 'history' && journal.historyAction
+                ? HISTORY_ACTION_META[journal.historyAction] || {
+                    label: journal.historyAction,
+                    variant: 'neutral',
+                  }
+                : null;
+            const formattedTime =
+              activeTab === 'history' ? formatHistoryDate(journal.historyAt) : '';
+            const itemKey =
+              activeTab === 'history' ? (journal.historyId || journal.id) : journal.id;
+
+            return (
+              <div key={itemKey} className={cardRevealClass(idx)}>
+                {(actionMeta || formattedTime) && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 text-xs">
+                    {actionMeta ? (
+                      <Badge variant={actionMeta.variant}>{actionMeta.label}</Badge>
+                    ) : (
+                      <span />
+                    )}
+                    {formattedTime && (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-academic-muted">
+                        <Clock size={11} aria-hidden="true" />
+                        {formattedTime}
+                      </span>
+                    )}
+                  </div>
+                )}
+                <JournalCard
+                  journal={{ ...journal, isSaved: activeTab === 'saved' ? true : journal.isSaved }}
+                  onToggleBookmark={activeTab === 'saved' ? (jid) => handleToggleBookmark(jid) : null}
+                  onDownload={(jid, fname) => journalService.downloadJournal(jid, fname)}
+                  onDelete={
+                    canManageJournal(journal, { isAuthenticated, user, profile })
+                      ? handleDeleteJournal
+                      : null
+                  }
+                />
+              </div>
+            );
+          })}
         </div>
       )}
 

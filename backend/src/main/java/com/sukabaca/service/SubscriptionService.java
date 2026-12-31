@@ -53,12 +53,18 @@ public class SubscriptionService {
     }
 
     public Map<String, Object> checkout(User user, Map<String, Object> requestBody) {
+        return checkout(user, requestBody, null);
+    }
+
+    public Map<String, Object> checkout(User user, Map<String, Object> requestBody, String requestOrigin) {
         String requestedPlan = parseRequestedPlan(requestBody);
         if ("free".equals(requestedPlan)) {
             Subscription sub = downgradeToFree(getOrCreateSubscription(user));
             return toSubscriptionDto(sub);
         }
-        Session session = stripeGateway.createProCheckoutSession(user);
+        Session session = requestOrigin != null && !requestOrigin.isBlank()
+                ? stripeGateway.createProCheckoutSession(user, requestOrigin)
+                : stripeGateway.createProCheckoutSession(user);
         Subscription sub = getOrCreateSubscription(user);
         sub.createCheckoutSession();
         Map<String, Object> out = new LinkedHashMap<>();

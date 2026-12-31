@@ -28,8 +28,8 @@ public class AiSummarizationService {
 
     public static final String BASIC_LABEL = "Basic SukaBaca AI";
     public static final String PRO_LABEL = "Pro SukaBaca AI";
-    public static final String BASIC_MODEL_ID = "mistralai/mistral-large-4-1t-a52b";
-    public static final String PRO_MODEL_ID = "gemini-3.8-flash";
+    public static final String BASIC_MODEL_ID = "gemini-3.8-flash";
+    public static final String PRO_MODEL_ID = "gemini-helium";
 
     private static final long JOB_TTL_MS = 30L * 60 * 1000;
     private static final int MAX_TRACKED_JOBS = 500;
@@ -251,7 +251,7 @@ public class AiSummarizationService {
                 || requestedModel.equalsIgnoreCase(PRO_MODEL_ID)
                 || lower.contains("pro")
                 || lower.contains("nemotron")
-                || lower.contains("gemini");
+                || lower.contains("helium");
     }
 
     public record ModelSelection(String label, String modelId, boolean isPro, Subscription subscription) {}

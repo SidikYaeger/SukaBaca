@@ -40,7 +40,26 @@ public class SubscriptionController {
     public ResponseEntity<?> createCheckoutSession(@RequestBody(required = false) Map<String, Object> requestBody,
                                                    HttpServletRequest request) {
         User user = TokenService.requireUser(request, userRepository);
-        return ResponseEntity.ok(subscriptionService.checkout(user, requestBody));
+        String origin = resolveRequestOrigin(request);
+        return ResponseEntity.ok(subscriptionService.checkout(user, requestBody, origin));
+    }
+
+    private static String resolveRequestOrigin(HttpServletRequest request) {
+        String origin = request.getHeader("Origin");
+        if (origin != null && !origin.isBlank()) {
+            return origin.trim();
+        }
+        String referer = request.getHeader("Referer");
+        if (referer != null && !referer.isBlank()) {
+            return referer.trim();
+        }
+        String fwdHost = request.getHeader("X-Forwarded-Host");
+        if (fwdHost != null && !fwdHost.isBlank()) {
+            String fwdProto = request.getHeader("X-Forwarded-Proto");
+            String proto = (fwdProto != null && !fwdProto.isBlank()) ? fwdProto.trim() : request.getScheme();
+            return proto + "://" + fwdHost.split(",")[0].trim();
+        }
+        return null;
     }
 
     @PostMapping("/checkout/confirm")
