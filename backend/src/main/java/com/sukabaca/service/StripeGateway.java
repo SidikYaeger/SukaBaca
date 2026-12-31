@@ -149,18 +149,14 @@ public class StripeGateway {
         if (origin.equalsIgnoreCase(configuredOrigin)) {
             return true;
         }
+        if ("https://sukabapak.me".equalsIgnoreCase(origin)
+                || "https://www.sukabapak.me".equalsIgnoreCase(origin)) {
+            return true;
+        }
         try {
             URI uri = URI.create(origin);
             String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.ROOT) : "";
-            String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase(Locale.ROOT) : "";
-            if ("localhost".equals(host) || "127.0.0.1".equals(host)) {
-                return true;
-            }
-            return "https".equals(scheme) && (
-                    host.endsWith(".ngrok-free.dev")
-                    || host.endsWith(".ngrok-free.app")
-                    || host.endsWith(".ngrok.io")
-            );
+            return "localhost".equals(host) || "127.0.0.1".equals(host);
         } catch (IllegalArgumentException e) {
             return false;
         }

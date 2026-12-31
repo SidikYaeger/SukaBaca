@@ -2,6 +2,7 @@ package com.sukabaca.service;
 
 import com.sukabaca.model.Journal;
 import com.sukabaca.model.Ringkasan;
+import com.sukabaca.model.User;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
@@ -16,7 +17,7 @@ public class JournalMapper {
         JournalRatingStats safeStats = stats != null ? stats : JournalRatingStats.empty();
         Map<String, Object> dto = new LinkedHashMap<>();
         dto.put("id", j.getId());
-        dto.put("user", j.getUser());
+        dto.put("user", toPublicUserDto(j.getUser()));
         dto.put("ownerId", j.getUser() != null ? j.getUser().getId() : null);
         dto.put("title", j.getTitle());
         dto.put("author", j.getAuthor());
@@ -114,6 +115,18 @@ public class JournalMapper {
             ));
         }
         return out;
+    }
+
+    private static Map<String, Object> toPublicUserDto(User user) {
+        if (user == null) {
+            return null;
+        }
+        Map<String, Object> dto = new LinkedHashMap<>();
+        dto.put("id", user.getId());
+        dto.put("username", user.getUsername());
+        dto.put("name", user.getName());
+        dto.put("role", user.getRole());
+        return dto;
     }
 
     private static void mergeDistribution(Map<String, Long> target, Map<String, Long> source) {
